@@ -312,6 +312,13 @@ h2.sec .hl{background:linear-gradient(90deg,var(--pink),var(--violet));-webkit-b
 .cacbanner .ct small{font-family:var(--mono);font-size:12px;color:var(--muted)}
 .cacbanner .cgo{font-family:var(--mono);font-weight:700;color:#e8b66a;white-space:nowrap}
 @media (max-width:600px){.cacbanner{flex-wrap:wrap}.cacbanner .cgo{width:100%}}
+.archbanner{display:flex;align-items:center;gap:16px;text-decoration:none;color:#fff;margin:0 0 22px;padding:16px 20px;border-radius:18px;border:2px solid var(--cyan);background:linear-gradient(120deg,rgba(34,240,255,.14),rgba(139,92,255,.18));box-shadow:0 0 24px rgba(34,240,255,.2)}
+.archbanner .ae{font-size:34px}
+.archbanner .at{flex:1;display:grid;gap:2px}
+.archbanner .at b{font-size:17px}
+.archbanner .at small{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.archbanner .ago{font-family:var(--mono);font-weight:700;color:var(--cyan);white-space:nowrap}
+@media (max-width:600px){.archbanner{flex-wrap:wrap}.archbanner .ago{width:100%}}
 /* LAB */
 .lab{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
 .lab .card{min-height:190px;display:flex;flex-direction:column}
@@ -438,7 +445,7 @@ body.upside{transform:rotate(180deg);transition:transform 1s}
       <p>Un assistant pour la vie universitaire à l'Université Bourgogne Europe. Il ne répond qu'à partir des documents officiels et montre d'où vient chaque réponse : fini les hallucinations du LLM.</p>
       <div class="pipe" id="pipe"><span class="nd">Question</span><span class="ar">→</span><span class="nd">Embedding</span><span class="ar">→</span><span class="nd">pgvector</span><span class="ar">→</span><span class="nd">Contexte</span><span class="ar">→</span><span class="nd">LLM</span><span class="ar">→</span><span class="nd">Réponse sourcée</span></div>
       <div class="tags"><span class="tag">Python</span><span class="tag">FastAPI</span><span class="tag">PostgreSQL + pgvector</span><span class="tag">RAG</span><span class="tag">LLM</span><span class="tag">React</span><span class="tag">Docker</span></div>
-      <div class="btns" style="margin-top:20px"><a href="#portfolio" class="btn sm magnet">&gt;_ Tous mes projets</a><a href="#contact" class="btn alt sm magnet">💼 Me proposer un stage</a></div>
+      <div class="btns" style="margin-top:20px"><a href="architecture.html#rag" class="btn sm magnet">🧩 Voir le schéma animé</a><a href="#portfolio" class="btn alt sm magnet">&gt;_ Tous mes projets</a><a href="#contact" class="btn alt sm magnet">💼 Me proposer un stage</a></div>
     </div>
     <div class="rag"><div class="hd"><span>● rag-assistant — démo animée</span><span>simulation</span></div><div id="ragOut"></div></div>
   </div>
@@ -464,6 +471,11 @@ body.upside{transform:rotate(180deg);transition:transform 1s}
 <section class="view" id="v-portfolio">
   <h2 class="sec">Mes <span class="hl">projets</span></h2>
   <p class="sub">// des trucs que j'ai construits (et parfois cassés)</p>
+  <a class="archbanner" href="architecture.html">
+    <span class="ae">🧩</span>
+    <span class="at"><b>Comment c'est construit</b><small>Les architectures de mes projets en schémas animés, étape par étape : RAG, ce site, le multijoueur, les Cacahuètes, Météosphère.</small></span>
+    <span class="ago">Voir les schémas →</span>
+  </a>
   <div class="filters" id="filters"></div>
   <div class="projects" id="projects"></div>
 </section>

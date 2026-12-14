@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Comment c'est construit · Gaby Hub Dev</title>
+<meta name="description" content="Les architectures de mes projets expliquées étape par étape avec des schémas animés : assistant IA RAG, mon site, le multijoueur, les Cacahuètes, Météosphère.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07051a;--card:rgba(18,14,52,.74);--cyan:#22f0ff;--pink:#ff2ee6;--violet:#8b5cff;--green:#39ff88;--yellow:#ffe14d;--text:#e9e7ff;--muted:#9b97c9;--line:rgba(139,92,255,.35);--mono:'JetBrains Mono',monospace;--title:'Bungee',sans-serif;--body:'Space Grotesk',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(ellipse at top,#1a0f4a 0%,var(--bg) 55%);color:var(--text);font-family:var(--body);min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 3px)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px;position:relative}
+header{position:sticky;top:0;z-index:10;background:rgba(7,5,26,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
+.logo{font-family:var(--title);font-size:19px;color:#fff;text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo .g{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--violet),var(--pink))}
+.logo .h{color:var(--cyan)}.logo .d{color:var(--pink)}
+.back{font-family:var(--mono);font-size:13px;color:var(--cyan);text-decoration:none;border:1px solid var(--cyan);padding:8px 12px;border-radius:10px}
+h1{font-family:var(--title);font-size:clamp(28px,5vw,46px);margin:36px 0 8px}
+h1 .hl{background:linear-gradient(90deg,var(--pink),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-family:var(--mono);color:var(--muted);margin-bottom:24px;font-size:14px;line-height:1.6}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tabs button{font-family:var(--mono);font-weight:700;font-size:13px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer}
+.tabs button.on{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 16px rgba(34,240,255,.3)}
+.stage{background:#050414;border:2px solid var(--violet);border-radius:20px;box-shadow:0 0 34px rgba(139,92,255,.3);padding:12px;position:relative;overflow:hidden}
+.stage svg{display:block;width:100%;height:auto}
+.swipe{display:none;font-family:var(--mono);font-size:11px;color:var(--muted);margin:0 4px 6px}
+@media (max-width:760px){.stage{overflow-x:auto;-webkit-overflow-scrolling:touch}.stage svg{min-width:760px}.swipe{display:block}}
+.dtitle{font-family:var(--title);font-size:18px;color:#fff;margin:2px 4px 8px}
+.dtitle small{font-family:var(--mono);font-size:12px;color:var(--muted);font-weight:400;margin-left:8px}
+/* nœuds */
+.node rect{fill:#0d0a2e;stroke:rgba(139,92,255,.35);stroke-width:2;transition:all .35s}
+.node text{fill:#6e6a99;font-family:'Space Grotesk',sans-serif;transition:fill .35s}
+.node .ic{font-size:22px}
+.node .lb{font-size:13.5px;font-weight:700}
+.node .sm{font-size:11px;font-family:'JetBrains Mono',monospace}
+.node.seen rect{stroke:rgba(34,240,255,.45);fill:#10103a}
+.node.seen text{fill:#b9b6e6}
+.node.on rect{stroke:var(--cyan);fill:#0f2440;filter:drop-shadow(0 0 10px rgba(34,240,255,.8))}
+.node.on text{fill:#fff}
+.node.on .sm{fill:var(--cyan)}
+/* liens */
+.edge path{fill:none;stroke:rgba(139,92,255,.25);stroke-width:2;transition:stroke .35s}
+.edge text{fill:#5d5990;font-family:'JetBrains Mono',monospace;font-size:11px;transition:fill .35s}
+.edge.seen path{stroke:rgba(34,240,255,.4)}
+.edge.seen text{fill:#9b97c9}
+.edge.on path{stroke:var(--pink);stroke-width:3;stroke-dasharray:8 6;animation:flow .6s linear infinite}
+.edge.on text{fill:var(--pink)}
+@keyframes flow{to{stroke-dashoffset:-14}}
+.packet{fill:var(--yellow);filter:drop-shadow(0 0 6px var(--yellow))}
+/* panneau d'explication */
+.panel{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:start;margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+@media (max-width:760px){.panel{grid-template-columns:1fr}}
+.panel .n{font-family:var(--mono);font-size:12px;color:var(--cyan)}
+.panel h2{font-size:21px;margin:4px 0 8px}
+.panel p{font-size:15px;line-height:1.65;color:#d6d3f5}
+.panel p code{font-family:var(--mono);font-size:13px;color:var(--yellow)}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap}
+.ctrl button{font-family:var(--mono);font-weight:700;font-size:14px;min-width:48px;height:46px;padding:0 14px;border-radius:12px;border:2px solid var(--violet);background:rgba(139,92,255,.2);color:#fff;cursor:pointer}
+.ctrl button.main{border-color:var(--pink);background:linear-gradient(135deg,rgba(139,92,255,.4),rgba(255,46,230,.35));box-shadow:0 0 16px rgba(255,46,230,.35)}
+.ctrl button:disabled{opacity:.35;cursor:default}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.dots button{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:transparent;color:var(--muted);font-family:var(--mono);font-size:11px;cursor:pointer}
+.dots button.seen{border-color:rgba(34,240,255,.5);color:var(--cyan)}
+.dots button.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.tag{font-family:var(--mono);font-size:11px;padding:4px 9px;border-radius:8px;background:rgba(139,92,255,.18);color:#cbb8ff}
+.hint{font-family:var(--mono);font-size:12px;color:var(--muted);margin:14px 0 40px;text-align:center}
+.hint kbd{border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+footer{border-top:1px solid var(--line);padding:22px 0;font-family:var(--mono);font-size:12px;color:var(--muted);text-align:center}
+footer a{color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <a class="logo" href="index.html"><span class="g">G</span>Gaby<span class="h">Hub</span><span class="d">Dev</span></a>
+ <a class="back" href="index.html#portfolio">← Portfolio</a>
+</div></header>
+
+<main class="wrap">
+ <h1>Comment c'est <span class="hl">construit</span></h1>
+ <p class="sub">// les architectures de mes projets, expliquées étape par étape. Appuie sur ▶ ou laisse défiler en lecture auto.</p>
+ <div class="tabs" id="tabs"></div>
+ <div class="stage">
+  <div class="dtitle" id="dTitle"></div>
+  <div class="swipe">↔ glisse pour voir tout le schéma</div>
+  <svg id="svg" viewBox="0 0 1000 470" role="img" aria-labelledby="dTitle"></svg>
+ </div>
+ <div class="panel">
+  <div>
+   <div class="n" id="sNum"></div>
+   <h2 id="sTitle"></h2>
+   <p id="sText"></p>
+   <div class="tags" id="sTags"></div>
+  </div>
+  <div class="ctrl">
+   <button id="prev" aria-label="Étape précédente">◀</button>
+   <button id="next" class="main" aria-label="Étape suivante">Suivant ▶</button>
+   <button id="play" aria-label="Lecture automatique">⏵ Auto</button>
+   <button id="reset" aria-label="Recommencer">↺</button>
+  </div>
+ </div>
+ <div class="dots" id="dots"></div>
+ <p class="hint">Raccourcis : <kbd>←</kbd> <kbd>→</kbd> pour changer d'étape · <kbd>Espace</kbd> pour la lecture auto</p>
+</main>
+<footer>© <span id="yr"></span> Gaby Hub Dev · <a href="index.html">Retour au site</a></footer>
+
+<script>
+/* ===================== LES SCHÉMAS =====================
+   n : nœuds {id, x, y, ic(ône), lb (titre), sm (détail)}   — boîtes de 170×84
+   e : liens {id, a → b, t (texte), c (courbure facultative)}
+   s : étapes {n: nœuds allumés, e: liens animés, t: titre, d: texte, tags}
+========================================================== */
+const D=[
+{id:'rag',tab:'🤖 Assistant IA (RAG)',title:'Assistant IA pour la vie universitaire',sub:'RAG · 2026',
+ n:[
+  {id:'docs',x:30,y:30,ic:'📄',lb:'Documents',sm:'officiels de l’univ.'},
+  {id:'clean',x:30,y:190,ic:'🧹',lb:'Nettoyage',sm:'Python'},
+  {id:'chunk',x:30,y:350,ic:'✂️',lb:'Découpage',sm:'en « chunks »'},
+  {id:'emb',x:290,y:350,ic:'🧮',lb:'Embeddings',sm:'texte → vecteur'},
+  {id:'db',x:550,y:350,ic:'🐘',lb:'PostgreSQL',sm:'+ pgvector'},
+  {id:'user',x:290,y:30,ic:'👤',lb:'Étudiant',sm:'app React'},
+  {id:'api',x:550,y:30,ic:'⚡',lb:'API',sm:'FastAPI'},
+  {id:'search',x:550,y:190,ic:'🔎',lb:'Recherche',sm:'par similarité'},
+  {id:'prompt',x:800,y:190,ic:'🧩',lb:'Prompt',sm:'question + passages'},
+  {id:'llm',x:800,y:30,ic:'🧠',lb:'LLM',sm:'rédige la réponse'}],
+ e:[
+  {id:'e1',a:'docs',b:'clean'},{id:'e2',a:'clean',b:'chunk'},{id:'e3',a:'chunk',b:'emb',t:'morceaux'},{id:'e4',a:'emb',b:'db',t:'vecteurs'},
+  {id:'q1',a:'user',b:'api',t:'question',c:-30},{id:'q2',a:'api',b:'emb',t:'question',c:-40},{id:'q3',a:'emb',b:'search',t:'vecteur',c:30},{id:'q4',a:'db',b:'search',t:'top 3'},
+  {id:'q5',a:'search',b:'prompt',t:'passages'},{id:'q6',a:'prompt',b:'llm'},{id:'q7',a:'llm',b:'api',t:'réponse',c:-30},{id:'q8',a:'api',b:'user',t:'+ sources',c:-30}],
+ s:[
+  {n:[],e:[],t:'Deux phases',d:'Un assistant RAG (Retrieval-Augmented Generation) fonctionne en deux temps : d’abord on <b>prépare</b> les documents (indexation), puis on <b>répond</b> aux questions en allant chercher les bons passages. Appuie sur « Suivant ».'},
+  {n:['docs'],e:[],t:'1. Les documents',d:'Tout part des documents publics de l’université : règlement des études, guides, FAQ… C’est la seule source de vérité de l’assistant.',tags:['Collecte']},
+  {n:['clean'],e:['e1'],t:'2. Nettoyage',d:'On enlève ce qui gêne : menus de site, doublons, mise en page cassée. Un texte propre donne des réponses plus justes.',tags:['Python']},
+  {n:['chunk'],e:['e2'],t:'3. Découpage',d:'Les longs documents sont coupés en petits morceaux (« chunks ») de quelques paragraphes, pour pouvoir retrouver précisément le bon passage.',tags:['Chunking']},
+  {n:['emb'],e:['e3'],t:'4. Embeddings',d:'Chaque morceau est transformé en <b>vecteur</b> : une liste de nombres qui représente son sens. Deux textes qui parlent de la même chose ont des vecteurs proches.',tags:['Embeddings']},
+  {n:['db'],e:['e4'],t:'5. Stockage',d:'Les vecteurs sont rangés dans PostgreSQL grâce à l’extension <code>pgvector</code>, qui sait chercher « les vecteurs les plus proches ». L’indexation est terminée.',tags:['PostgreSQL','pgvector']},
+  {n:['user','api'],e:['q1'],t:'6. Une question arrive',d:'Un étudiant pose sa question dans l’application React. Elle est envoyée à l’API écrite avec FastAPI.',tags:['React','FastAPI']},
+  {n:['emb'],e:['q2'],t:'7. La question devient un vecteur',d:'L’API transforme la question en vecteur, <b>avec le même modèle</b> que pour les documents, pour pouvoir les comparer.'},
+  {n:['search','db'],e:['q3','q4'],t:'8. Recherche par similarité',d:'pgvector compare le vecteur de la question à tous les morceaux et renvoie les plus proches (par exemple les 3 meilleurs).',tags:['Similarité cosinus']},
+  {n:['prompt'],e:['q5'],t:'9. Le prompt',d:'Les passages trouvés sont collés dans le prompt avec une consigne claire : « Réponds uniquement à partir de ces passages, et cite-les ».'},
+  {n:['llm'],e:['q6'],t:'10. Le LLM rédige',d:'Le modèle de langage écrit la réponse en s’appuyant sur ces passages, au lieu d’inventer : c’est ce qui limite les hallucinations.',tags:['LLM']},
+  {n:['api','user'],e:['q7','q8'],t:'11. Réponse avec sources',d:'La réponse revient à l’étudiant <b>avec les sources citées</b>, pour qu’il puisse vérifier. Tout le système tourne dans des conteneurs Docker.',tags:['Docker']}]},
+
+{id:'site',tab:'🌐 Mon site',title:'Gaby Hub Dev (ce site !)',sub:'GitHub Pages · Supabase · Cloudflare',
+ n:[
+  {id:'v',x:20,y:190,ic:'👤',lb:'Visiteur',sm:'navigateur'},
+  {id:'cf',x:270,y:30,ic:'☁️',lb:'Cloudflare',sm:'DNS ntwalihub.com'},
+  {id:'gh',x:270,y:350,ic:'🐙',lb:'GitHub Pages',sm:'fichiers du site'},
+  {id:'page',x:520,y:190,ic:'🖥️',lb:'La page',sm:'HTML · JS · CSP'},
+  {id:'sb',x:790,y:30,ic:'⚡',lb:'Supabase',sm:'base + RLS + Auth'},
+  {id:'rt',x:790,y:190,ic:'📡',lb:'Realtime',sm:'salons de jeu'},
+  {id:'br',x:790,y:350,ic:'✉️',lb:'Brevo',sm:'emails'}],
+ e:[
+  {id:'a1',a:'v',b:'cf',t:'où est le site ?'},{id:'a2',a:'v',b:'gh',t:'donne les fichiers'},{id:'a3',a:'gh',b:'page'},
+  {id:'a4',a:'page',b:'sb',t:'stats · contact'},{id:'a5',a:'page',b:'rt',t:'jeu en direct'},{id:'a6',a:'sb',b:'br',t:'envoie un code',c:-60},{id:'a7',a:'br',b:'v',t:'email',c:-90}],
+ s:[
+  {n:[],e:[],t:'Un site sans serveur à moi',d:'Ce site n’a pas de serveur à louer : chaque morceau est un service spécialisé, presque tous gratuits. Voyons ce qui se passe quand tu l’ouvres.'},
+  {n:['v','cf'],e:['a1'],t:'1. Le DNS',d:'Tu tapes <code>ntwalihub.com</code>. Cloudflare, chez qui le domaine est enregistré, répond avec les adresses des serveurs de GitHub.',tags:['DNS','Cloudflare']},
+  {n:['gh'],e:['a2'],t:'2. GitHub Pages',d:'GitHub Pages envoie les fichiers du site (HTML, JavaScript, images) directement depuis mon dépôt. Un <code>git push</code> suffit à mettre le site à jour.',tags:['GitHub Pages','HTTPS']},
+  {n:['page'],e:['a3'],t:'3. La page dans ton navigateur',d:'La page s’affiche. Une politique de sécurité (CSP) interdit au navigateur de charger un script venant d’un site non autorisé.',tags:['CSP']},
+  {n:['sb'],e:['a4'],t:'4. Supabase',d:'Les statistiques, le formulaire de contact et les Cacahuètes passent par des fonctions sécurisées. Les tables sont fermées (RLS) : seul mon compte admin peut les lire.',tags:['PostgreSQL','RLS']},
+  {n:['rt'],e:['a5'],t:'5. Le temps réel',d:'Dans les jeux en ligne, chaque joueur rejoint un « salon » Supabase Realtime. Les positions et scores sont envoyés plusieurs fois par seconde à tous les joueurs.',tags:['Realtime','WebSocket']},
+  {n:['br'],e:['a6'],t:'6. Les emails',d:'Pour GabyCodeHub ou l’admin, Supabase Auth crée un code à usage unique et le fait envoyer par Brevo, avec mon domaine authentifié (DKIM).',tags:['Auth','SMTP','DKIM']},
+  {n:['v'],e:['a7'],t:'7. Le code arrive',d:'Le visiteur reçoit son code par email et le tape sur le site. Coût total de toute cette architecture : le nom de domaine.',tags:['0 € de serveur']}]},
+
+{id:'multi',tab:'🎮 Multijoueur',title:'Les salons de jeu en ligne',sub:'Supabase Realtime',
+ n:[
+  {id:'h',x:20,y:30,ic:'👑',lb:'Créateur',sm:'crée le salon'},
+  {id:'f1',x:20,y:190,ic:'🙋',lb:'Ami 1',sm:'tape le code'},
+  {id:'f2',x:20,y:350,ic:'🙋',lb:'Ami 2',sm:'tape le code'},
+  {id:'room',x:400,y:190,ic:'🔐',lb:'Salon',sm:'code QF62F'},
+  {id:'pres',x:770,y:30,ic:'📋',lb:'Présence',sm:'qui est là'},
+  {id:'bc',x:770,y:190,ic:'📡',lb:'Diffusion',sm:'états de jeu'},
+  {id:'res',x:770,y:350,ic:'🏆',lb:'Classement',sm:'calculé par chacun'}],
+ e:[
+  {id:'m1',a:'h',b:'room',t:'crée'},{id:'m2',a:'f1',b:'room',t:'rejoint'},{id:'m3',a:'f2',b:'room',t:'rejoint'},
+  {id:'m4',a:'room',b:'pres',t:'pseudos'},{id:'m5',a:'room',b:'bc',t:'start + états'},{id:'m6',a:'bc',b:'res',t:'fin de partie'}],
+ s:[
+  {n:[],e:[],t:'Jouer entre amis, en direct',d:'Pas de serveur de jeu : chaque navigateur fait tourner sa propre partie et partage son état avec les autres en temps réel.'},
+  {n:['h','room'],e:['m1'],t:'1. Créer un salon',d:'Le créateur écrit son pseudo et crée un salon. Un code court (ex. <code>QF62F</code>) identifie le canal temps réel de ce jeu.'},
+  {n:['f1','f2','room'],e:['m2','m3'],t:'2. Les amis rejoignent',d:'Les amis tapent le code. Avant d’entrer, le site vérifie que le créateur est là et que la partie n’a pas commencé.'},
+  {n:['pres'],e:['m4'],t:'3. La liste des joueurs',d:'La « présence » Realtime tient à jour qui est dans le salon. Tout le monde voit la même liste, avec 👑 pour le créateur.',tags:['Presence']},
+  {n:['bc'],e:['m5'],t:'4. Lancement : le code expire',d:'Le créateur diffuse « start » (ordre des joueurs, vitesse, mots ou graine aléatoire commune). À cet instant, le salon se ferme aux nouveaux.',tags:['Broadcast']},
+  {n:['bc'],e:['m5'],t:'5. Pendant la partie',d:'Chaque joueur envoie son état plusieurs fois par seconde (position du serpent, score, manche…). Pour le Snake, c’est le créateur qui décide où apparaît la nourriture, pour que tout le monde voie la même.',tags:['~5 messages/s']},
+  {n:['res'],e:['m6'],t:'6. Le classement',d:'Quand tout le monde a fini (ou qu’il ne reste qu’un serpent), chaque navigateur calcule le même classement. Le gagnant a droit à l’effet winner 🎉.'}]},
+
+{id:'cac',tab:'🥜 Cacahuètes',title:'Cacahuètes : un tirage vraiment secret',sub:'Supabase · bcrypt',
+ n:[
+  {id:'org',x:20,y:30,ic:'🧑‍🎄',lb:'Organisateur',sm:'prénoms + couples'},
+  {id:'part',x:20,y:350,ic:'🙋',lb:'Participant',sm:'prénom + mot de passe'},
+  {id:'fn',x:400,y:190,ic:'🛡️',lb:'Fonctions',sm:'cac_* (serveur)'},
+  {id:'draw',x:780,y:30,ic:'🎲',lb:'Tirage',sm:'sans couple'},
+  {id:'db',x:780,y:190,ic:'🐘',lb:'Tables',sm:'RLS fermé'},
+  {id:'hash',x:400,y:30,ic:'🔑',lb:'bcrypt',sm:'mots de passe chiffrés'},
+  {id:'msg',x:780,y:350,ic:'💬',lb:'Messages',sm:'2 discussions'}],
+ e:[
+  {id:'c1',a:'org',b:'fn',t:'créer'},{id:'c2',a:'fn',b:'draw'},{id:'c3',a:'draw',b:'db',t:'paires'},
+  {id:'c4',a:'part',b:'fn',t:'mot de passe'},{id:'c5',a:'fn',b:'hash',t:'chiffre'},{id:'c6',a:'fn',b:'db',t:'vérifie'},
+  {id:'c7',a:'fn',b:'part',t:'TON résultat',c:90},{id:'c8',a:'fn',b:'msg',t:'si les 2 sont connectés'}],
+ s:[
+  {n:[],e:[],t:'Le problème',d:'Dans une version naïve, le tirage complet est envoyé à chaque téléphone : un ami curieux qui ouvre « Inspecter » voit qui offre à qui. Ici, le secret reste sur le serveur.'},
+  {n:['org','fn'],e:['c1'],t:'1. Création',d:'L’organisateur envoie les prénoms, les couples et son mot de passe d’organisateur à une fonction sécurisée de Supabase.'},
+  {n:['draw','db'],e:['c2','c3'],t:'2. Tirage côté serveur',d:'Le serveur mélange et forme un grand cercle où personne ne se tire soi-même ni son ou sa partenaire. Les paires sont rangées dans une table que <b>personne</b> ne peut lire directement.',tags:['RLS']},
+  {n:['part','hash'],e:['c4','c5'],t:'3. Le mot de passe',d:'À sa première visite, chaque participant crée un mot de passe de 6 caractères minimum. Il est stocké chiffré avec bcrypt : même l’admin ne peut pas le lire.',tags:['bcrypt']},
+  {n:['db'],e:['c6'],t:'4. Vérification',d:'À chaque visite, la fonction vérifie prénom + mot de passe. Après 5 erreurs, le prénom est bloqué 15 minutes.',tags:['Anti-brute-force']},
+  {n:['part'],e:['c7'],t:'5. Seulement TON résultat',d:'La fonction ne renvoie que la personne à qui <b>tu</b> offres. Le reste du tirage ne quitte jamais le serveur.'},
+  {n:['msg'],e:['c8'],t:'6. Discussions anonymes',d:'Chaque discussion n’est lisible que par ses deux participants, après vérification de leur mot de passe. Tu peux demander la pointure de ta cacahuète sans te dévoiler.'}]},
+
+{id:'meteo',tab:'🌦️ Météosphère',title:'Météosphère : du fichier brut à la carte',sub:'ETL · PostGIS · Spring Boot · Angular',
+ n:[
+  {id:'mf',x:20,y:190,ic:'🌦️',lb:'Météo-France',sm:'données brutes'},
+  {id:'etl',x:230,y:190,ic:'🐍',lb:'ETL',sm:'Python · pandas'},
+  {id:'pg',x:440,y:190,ic:'🐘',lb:'PostgreSQL',sm:'+ PostGIS'},
+  {id:'api',x:640,y:70,ic:'☕',lb:'API',sm:'Spring Boot · JWT'},
+  {id:'pbi',x:640,y:330,ic:'📊',lb:'Power BI',sm:'tableau de bord'},
+  {id:'ng',x:830,y:70,ic:'🗺️',lb:'Angular',sm:'carte interactive'},
+  {id:'u',x:830,y:330,ic:'👥',lb:'Utilisateurs',sm:'non techniques'}],
+ e:[
+  {id:'w1',a:'mf',b:'etl',t:'extraire'},{id:'w2',a:'etl',b:'pg',t:'charger'},{id:'w3',a:'pg',b:'api'},{id:'w4',a:'api',b:'ng',t:'REST'},
+  {id:'w5',a:'pg',b:'pbi'},{id:'w6',a:'ng',b:'u'},{id:'w7',a:'pbi',b:'u'}],
+ s:[
+  {n:[],e:[],t:'Rendre le climat lisible',d:'Objectif : permettre à des personnes non techniques d’explorer les données climatiques de Météo-France sur une carte.'},
+  {n:['mf','etl'],e:['w1'],t:'1. Extraire et nettoyer',d:'Un pipeline ETL en Python (pandas) récupère les fichiers bruts, corrige les valeurs manquantes et met les formats en ordre.',tags:['Python','pandas','ETL']},
+  {n:['pg'],e:['w2'],t:'2. Charger en base spatiale',d:'Les données sont chargées dans PostgreSQL avec PostGIS, qui comprend les coordonnées géographiques (stations, zones).',tags:['PostgreSQL','PostGIS']},
+  {n:['api'],e:['w3'],t:'3. Une API sécurisée',d:'Une API Spring Boot (architecture MVC) expose les données. L’accès est sécurisé par jeton JWT.',tags:['Java','Spring Boot','JWT']},
+  {n:['ng'],e:['w4'],t:'4. La carte interactive',d:'Le front Angular affiche les données sur une carte : on clique, on filtre, on compare les stations.',tags:['Angular']},
+  {n:['pbi'],e:['w5'],t:'5. Le tableau de bord',d:'En parallèle, un tableau de bord Power BI présente les grands indicateurs en un coup d’œil.',tags:['Power BI']},
+  {n:['u'],e:['w6','w7'],t:'6. Pour tout le monde',d:'Résultat : des données brutes transformées en outils simples. Le tout est conteneurisé avec Docker.',tags:['Docker']}]}
+];
+
+/* ===================== MOTEUR ===================== */
+const W=170,H=84,NS='http://www.w3.org/2000/svg';
+const $=s=>document.querySelector(s);
+const svg=$('#svg');let cur=null,step=0,playT=null,paths={},packets=[];
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+function anchor(n,tx,ty){const cx=n.x+W/2,cy=n.y+H/2,dx=tx-cx,dy=ty-cy;if(!dx&&!dy)return[cx,cy];const sx=(W/2)/Math.abs(dx||1e-9),sy=(H/2)/Math.abs(dy||1e-9),s=Math.min(sx,sy);return[cx+dx*s,cy+dy*s]}
+function build(d){svg.innerHTML='';paths={};
+ const defs=el('defs',{},svg);
+ [['ar','rgba(139,92,255,.5)'],['arOn','#ff2ee6'],['arSeen','rgba(34,240,255,.6)']].forEach(([id,c])=>{const m=el('marker',{id,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);el('path',{d:'M0,0 L10,5 L0,10 z',fill:c},m)});
+ const N={};d.n.forEach(n=>N[n.id]=n);
+ const ge=el('g',{},svg);
+ d.e.forEach(e=>{const a=N[e.a],b=N[e.b];const ac=[a.x+W/2,a.y+H/2],bc=[b.x+W/2,b.y+H/2];
+  const p1=anchor(a,...bc),p2=anchor(b,...ac);const mx=(p1[0]+p2[0])/2,my=(p1[1]+p2[1])/2;const len=Math.hypot(p2[0]-p1[0],p2[1]-p1[1])||1;
+  const c=e.c||0,nx=-(p2[1]-p1[1])/len*c,ny=(p2[0]-p1[0])/len*c;const qx=mx+nx,qy=my+ny;
+  const g=el('g',{class:'edge','data-id':e.id},ge);
+  const p=el('path',{d:`M${p1[0]},${p1[1]} Q${qx},${qy} ${p2[0]},${p2[1]}`,'marker-end':'url(#ar)'},g);paths[e.id]=p;
+  if(e.t){const tx=(p1[0]+2*qx+p2[0])/4,ty=(p1[1]+2*qy+p2[1])/4;const bg=el('rect',{fill:'#050414',rx:4},g);const t=el('text',{x:tx,y:ty+4,'text-anchor':'middle'},g);t.textContent=e.t;
+   requestAnimationFrame(()=>{try{const bb=t.getBBox();bg.setAttribute('x',bb.x-4);bg.setAttribute('y',bb.y-2);bg.setAttribute('width',bb.width+8);bg.setAttribute('height',bb.height+4)}catch(_){}})}});
+ const gn=el('g',{},svg);
+ d.n.forEach(n=>{const g=el('g',{class:'node','data-id':n.id,transform:`translate(${n.x},${n.y})`},gn);
+  el('rect',{width:W,height:H,rx:14},g);
+  const ic=el('text',{x:16,y:36,class:'ic'},g);ic.textContent=n.ic;
+  const lb=el('text',{x:52,y:36,class:'lb'},g);lb.textContent=n.lb;
+  const sm=el('text',{x:16,y:64,class:'sm'},g);sm.textContent=n.sm||''});
+ packets=[];}
+function render(){const d=cur,s=d.s[step];
+ const seenN=new Set(),seenE=new Set();for(let i=0;i<step;i++){d.s[i].n.forEach(x=>seenN.add(x));d.s[i].e.forEach(x=>seenE.add(x))}
+ const all=step===d.s.length-1;
+ svg.querySelectorAll('.node').forEach(g=>{const id=g.dataset.id;g.classList.toggle('on',s.n.includes(id));g.classList.toggle('seen',!s.n.includes(id)&&(seenN.has(id)||all))});
+ svg.querySelectorAll('.edge').forEach(g=>{const id=g.dataset.id,on=s.e.includes(id),sn=!on&&(seenE.has(id)||all);g.classList.toggle('on',on);g.classList.toggle('seen',sn);
+  paths[id].setAttribute('marker-end',on?'url(#arOn)':sn?'url(#arSeen)':'url(#ar)')});
+ packets.forEach(p=>p.c.remove());packets=s.e.map(id=>({p:paths[id],c:el('circle',{r:6,class:'packet'},svg),t0:performance.now()}));
+ $('#sNum').textContent=step===0?'INTRO':'ÉTAPE '+step+' / '+(d.s.length-1);
+ $('#sTitle').textContent=s.t;$('#sText').innerHTML=s.d;
+ $('#sTags').innerHTML=(s.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('');
+ $('#prev').disabled=step===0;$('#next').textContent=step===d.s.length-1?'↺ Revoir':(step===0?'Commencer ▶':'Suivant ▶');
+ $('#dots').innerHTML=d.s.map((_,i)=>`<button class="${i===step?'on':i<step?'seen':''}" data-i="${i}" aria-label="Étape ${i}">${i===0?'i':i}</button>`).join('')}
+(function anim(now){packets.forEach(p=>{const L=p.p.getTotalLength();const k=((now-p.t0)/1400)%1;const pt=p.p.getPointAtLength(L*k);p.c.setAttribute('cx',pt.x);p.c.setAttribute('cy',pt.y)});requestAnimationFrame(anim)})(performance.now());
+function go(i){step=Math.max(0,Math.min(cur.s.length-1,i));render()}
+function next(){if(step>=cur.s.length-1){stop();go(0)}else go(step+1)}
+function play(){if(playT){stop();return}$('#play').textContent='⏸ Pause';if(step>=cur.s.length-1)go(0);playT=setInterval(()=>{if(step>=cur.s.length-1){stop();return}go(step+1)},3800)}
+function stop(){clearInterval(playT);playT=null;$('#play').textContent='⏵ Auto'}
+function load(id){stop();cur=D.find(x=>x.id===id)||D[0];step=0;
+ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.id===cur.id));
+ $('#dTitle').innerHTML='';$('#dTitle').append(cur.title);const sm=document.createElement('small');sm.textContent=cur.sub;$('#dTitle').appendChild(sm);
+ build(cur);render();if(location.hash.slice(1)!==cur.id)history.replaceState(null,'','#'+cur.id)}
+$('#tabs').innerHTML=D.map(d=>`<button data-id="${d.id}">${d.tab}</button>`).join('');
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)load(b.dataset.id)});
+$('#next').onclick=()=>{stop();next()};$('#prev').onclick=()=>{stop();go(step-1)};$('#play').onclick=play;$('#reset').onclick=()=>{stop();go(0)};
+$('#dots').addEventListener('click',e=>{const b=e.target.closest('button');if(b){stop();go(+b.dataset.i)}});
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'){stop();next()}else if(e.key==='ArrowLeft'){stop();go(step-1)}else if(e.key===' '){e.preventDefault();play()}});
+addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(cur&&id!==cur.id)load(id)});
+$('#yr').textContent=new Date().getFullYear();
+load(location.hash.slice(1)||'rag');
+</script>
+</body>
+</html>
