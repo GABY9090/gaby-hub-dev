@@ -78,6 +78,9 @@ h1 .hl{background:linear-gradient(90deg,var(--pink),var(--violet));-webkit-backg
 .hint kbd{border:1px solid var(--line);border-radius:6px;padding:1px 6px}
 footer{border-top:1px solid var(--line);padding:22px 0;font-family:var(--mono);font-size:12px;color:var(--muted);text-align:center}
 footer a{color:var(--muted)}
+body.embed header,body.embed h1,body.embed .sub,body.embed .tabs,body.embed .hint,body.embed footer{display:none}
+body.embed main{padding-top:12px}
+body.embed .panel{margin-top:10px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -237,6 +240,143 @@ const D=[
   {n:['ng'],e:['w4'],t:'4. La carte interactive',d:'Le front Angular affiche les données sur une carte : on clique, on filtre, on compare les stations.',tags:['Angular']},
   {n:['pbi'],e:['w5'],t:'5. Le tableau de bord',d:'En parallèle, un tableau de bord Power BI présente les grands indicateurs en un coup d’œil.',tags:['Power BI']},
   {n:['u'],e:['w6','w7'],t:'6. Pour tout le monde',d:'Résultat : des données brutes transformées en outils simples. Le tout est conteneurisé avec Docker.',tags:['Docker']}]}
+,
+{id:'studio',tab:'🎬 NtwaliHub Studio',title:'NtwaliHub Studio : des vidéos par IA',sub:'IA générative · schéma simplifié',
+ n:[
+  {id:'u',x:20,y:190,ic:'👤',lb:'Créateur',sm:'a une idée'},
+  {id:'acc',x:270,y:30,ic:'🔐',lb:'Compte',sm:'2 vidéos offertes'},
+  {id:'pr',x:270,y:350,ic:'✍️',lb:'Prompt',sm:'décrit la vidéo'},
+  {id:'gen',x:520,y:190,ic:'🧠',lb:'Modèle vidéo IA',sm:'génère la vidéo'},
+  {id:'vid',x:780,y:190,ic:'🎬',lb:'Vidéo',sm:'prête à regarder'}],
+ e:[
+  {id:'s1',a:'u',b:'acc',t:'s’inscrit'},{id:'s2',a:'u',b:'pr',t:'écrit'},{id:'s3',a:'pr',b:'gen',t:'texte'},{id:'s4',a:'acc',b:'gen',t:'crédits'},
+  {id:'s5',a:'gen',b:'vid',t:'génère'},{id:'s6',a:'vid',b:'u',t:'regarde / télécharge',c:-230}],
+ s:[
+  {n:[],e:[],t:'Du texte à la vidéo',d:'Sur studio.ntwalihub.com, on écrit ce qu’on veut voir et l’IA fabrique la vidéo. Pour les créateurs, les étudiants et les entreprises.'},
+  {n:['u','acc'],e:['s1'],t:'1. Le compte',d:'On crée son compte : <b>2 vidéos sont offertes</b> pour essayer.',tags:['Comptes utilisateurs']},
+  {n:['pr'],e:['s2'],t:'2. Le prompt',d:'On décrit la vidéo avec ses mots : la scène, le style, l’ambiance. C’est le « prompt ».'},
+  {n:['gen'],e:['s3','s4'],t:'3. La génération',d:'Le prompt est envoyé à un modèle d’IA générative, qui crée la vidéo image par image. Le compte vérifie qu’il reste des crédits.',tags:['IA générative']},
+  {n:['vid'],e:['s5'],t:'4. La vidéo est prête',d:'Après quelques instants, la vidéo apparaît.'},
+  {n:['u'],e:['s6'],t:'5. À regarder et partager',d:'Le créateur la regarde, la télécharge et l’utilise où il veut.'}]},
+
+{id:'rukundo',tab:'🚚 Rukundo Trans',title:'Site vitrine Rukundo Trans',sub:'React · Node.js · Assistant IA · SEO local',
+ n:[
+  {id:'g',x:20,y:30,ic:'🔎',lb:'Google',sm:'SEO local'},
+  {id:'c',x:20,y:270,ic:'👤',lb:'Client',sm:'sur son téléphone'},
+  {id:'site',x:270,y:190,ic:'🌐',lb:'Site React',sm:'mobile first'},
+  {id:'ai',x:520,y:30,ic:'🤖',lb:'Assistant IA',sm:'répond aux questions'},
+  {id:'f',x:520,y:350,ic:'📝',lb:'Devis',sm:'formulaire validé'},
+  {id:'srv',x:780,y:190,ic:'🟢',lb:'Serveur Node.js',sm:'traite la demande'},
+  {id:'ent',x:780,y:350,ic:'🚚',lb:'Rukundo Trans',sm:'rappelle le client'}],
+ e:[
+  {id:'r1',a:'g',b:'c',t:'trouve le site'},{id:'r2',a:'c',b:'site'},{id:'r3',a:'site',b:'ai',t:'question ⇄ réponse',c:-20},{id:'r4',a:'ai',b:'site',c:-20},
+  {id:'r5',a:'site',b:'f',t:'demande de devis'},{id:'r6',a:'f',b:'srv'},{id:'r7',a:'srv',b:'ent',t:'nouvelle demande'}],
+ s:[
+  {n:[],e:[],t:'Attirer et répondre aux clients',d:'Le site d’une entreprise de transport et de déménagement : être trouvé, répondre aux questions, et recevoir des demandes de devis.'},
+  {n:['g','c'],e:['r1'],t:'1. Être trouvé',d:'Grâce au référencement local (SEO), un client de la région trouve le site sur Google.',tags:['SEO local']},
+  {n:['site'],e:['r2'],t:'2. Le site',d:'Un site React pensé d’abord pour le téléphone (mobile first), rapide et clair.',tags:['React','Responsive']},
+  {n:['ai'],e:['r3','r4'],t:'3. L’assistant IA',d:'Le client pose ses questions (services, zones, délais…) à l’assistant IA, qui lui répond tout de suite, même la nuit.',tags:['Assistant IA']},
+  {n:['f'],e:['r5'],t:'4. La demande de devis',d:'Le client remplit le formulaire de devis. Les champs sont vérifiés directement dans le navigateur.',tags:['Validation']},
+  {n:['srv','ent'],e:['r6','r7'],t:'5. Traitement',d:'Le serveur Node.js reçoit la demande et la transmet à l’entreprise, qui recontacte le client.',tags:['Node.js']}]},
+
+{id:'crypto',tab:'🔐 Crypto',title:'Chiffrer et déchiffrer un message',sub:'Cryptographie',
+ n:[
+  {id:'m',x:20,y:190,ic:'✉️',lb:'Message',sm:'texte en clair'},
+  {id:'k',x:270,y:30,ic:'🔑',lb:'Clé secrète',sm:'connue des 2'},
+  {id:'enc',x:270,y:190,ic:'🔒',lb:'Chiffrement',sm:'message + clé'},
+  {id:'ct',x:520,y:190,ic:'🧾',lb:'Texte chiffré',sm:'illisible'},
+  {id:'spy',x:520,y:350,ic:'🕵️',lb:'Espion',sm:'sans la clé'},
+  {id:'dec',x:780,y:190,ic:'🔓',lb:'Déchiffrement',sm:'texte + clé'},
+  {id:'out',x:780,y:350,ic:'✉️',lb:'Message',sm:'retrouvé'}],
+ e:[
+  {id:'k1',a:'m',b:'enc'},{id:'k2',a:'k',b:'enc'},{id:'k3',a:'enc',b:'ct'},{id:'k4',a:'ct',b:'spy',t:'intercepté ?'},
+  {id:'k5',a:'ct',b:'dec',t:'envoyé'},{id:'k6',a:'k',b:'dec',t:'même clé',c:-40},{id:'k7',a:'dec',b:'out'}],
+ s:[
+  {n:[],e:[],t:'Protéger un message',d:'Le but : envoyer un message que seule la bonne personne peut lire.'},
+  {n:['m'],e:[],t:'1. Le message',d:'On part d’un texte normal, lisible par tout le monde : le « texte en clair ».'},
+  {n:['k','enc'],e:['k1','k2'],t:'2. Le chiffrement',d:'Le message est mélangé avec une <b>clé secrète</b> selon une règle précise.'},
+  {n:['ct'],e:['k3'],t:'3. Un texte illisible',d:'On obtient un texte chiffré qui ne veut plus rien dire pour qui n’a pas la clé.'},
+  {n:['spy'],e:['k4'],t:'4. Et si on l’intercepte ?',d:'Un espion qui récupère le texte chiffré ne peut rien en faire : <b>sans la clé, il reste illisible</b>.'},
+  {n:['dec'],e:['k5','k6'],t:'5. Le déchiffrement',d:'Le destinataire, qui a la même clé, applique l’opération inverse.'},
+  {n:['out'],e:['k7'],t:'6. Message retrouvé',d:'Le message d’origine réapparaît, exactement comme il a été écrit.',tags:['Chiffrement','Déchiffrement']}]},
+
+{id:'javadl',tab:'⬇️ Téléchargeur Java',title:'Téléchargeur automatique multi-thread',sub:'Java · Threads · Réseau',
+ n:[
+  {id:'l',x:20,y:190,ic:'📋',lb:'Liste de liens',sm:'fichiers à récupérer'},
+  {id:'main',x:250,y:190,ic:'☕',lb:'Programme Java',sm:'répartit le travail'},
+  {id:'t1',x:490,y:30,ic:'🧵',lb:'Thread 1',sm:'fichier A'},
+  {id:'t2',x:490,y:190,ic:'🧵',lb:'Thread 2',sm:'fichier B'},
+  {id:'t3',x:490,y:350,ic:'🧵',lb:'Thread 3',sm:'fichier C'},
+  {id:'net',x:780,y:30,ic:'🌐',lb:'Internet',sm:'serveurs'},
+  {id:'disk',x:780,y:350,ic:'💾',lb:'Disque',sm:'fichiers enregistrés'}],
+ e:[
+  {id:'j1',a:'l',b:'main'},{id:'j2',a:'main',b:'t1'},{id:'j3',a:'main',b:'t2'},{id:'j4',a:'main',b:'t3'},
+  {id:'j5',a:'t1',b:'net'},{id:'j6',a:'t2',b:'net'},{id:'j7',a:'t3',b:'net'},
+  {id:'j8',a:'t1',b:'disk'},{id:'j9',a:'t2',b:'disk'},{id:'j10',a:'t3',b:'disk'}],
+ s:[
+  {n:[],e:[],t:'Télécharger plus vite',d:'Au lieu de télécharger les fichiers un par un, le programme en télécharge plusieurs <b>en même temps</b>.'},
+  {n:['l','main'],e:['j1'],t:'1. La liste',d:'Le programme Java reçoit la liste des fichiers à récupérer.',tags:['Java']},
+  {n:['t1','t2','t3'],e:['j2','j3','j4'],t:'2. Les threads',d:'Il lance plusieurs threads : des « mini-programmes » qui travaillent en parallèle, chacun sur un fichier.',tags:['Threads']},
+  {n:['net'],e:['j5','j6','j7'],t:'3. Le réseau',d:'Chaque thread se connecte au serveur et télécharge son fichier en même temps que les autres.',tags:['Réseau']},
+  {n:['disk'],e:['j8','j9','j10'],t:'4. L’enregistrement',d:'Les fichiers sont écrits sur le disque. Il faut gérer la concurrence : deux threads ne doivent pas se gêner ni écrire au même endroit.',tags:['Concurrence']},
+  {n:['main'],e:[],t:'5. Résultat',d:'Tout est téléchargé bien plus vite qu’en séquence, automatiquement.'}]},
+
+{id:'animalerie',tab:'🐾 Animalerie',title:'Gestion d’une animalerie',sub:'UML · MVC · POO',
+ n:[
+  {id:'uml',x:20,y:190,ic:'📐',lb:'Diagramme UML',sm:'classes et liens'},
+  {id:'code',x:270,y:190,ic:'☕',lb:'Code objet',sm:'classes POO'},
+  {id:'v',x:520,y:30,ic:'🖥️',lb:'Vue',sm:'ce qu’on voit'},
+  {id:'ct',x:520,y:190,ic:'🎛️',lb:'Contrôleur',sm:'reçoit les actions'},
+  {id:'md',x:520,y:350,ic:'📦',lb:'Modèle',sm:'données + règles'},
+  {id:'us',x:780,y:30,ic:'👤',lb:'Utilisateur',sm:'employé'}],
+ e:[
+  {id:'a1',a:'uml',b:'code'},{id:'a2',a:'code',b:'ct',t:'MVC'},
+  {id:'a3',a:'us',b:'v',t:'clic'},{id:'a4',a:'v',b:'ct',t:'action'},{id:'a5',a:'ct',b:'md',t:'met à jour'},{id:'a6',a:'md',b:'v',t:'nouvelles données',c:-80}],
+ s:[
+  {n:[],e:[],t:'Bien concevoir avant de coder',d:'Une application de gestion d’animalerie, pensée objet du début à la fin.'},
+  {n:['uml'],e:[],t:'1. Le diagramme UML',d:'On dessine d’abord le <b>schéma des objets</b> : les classes, ce qu’elles contiennent et comment elles sont liées.',tags:['UML']},
+  {n:['code'],e:['a1'],t:'2. Le code objet',d:'Chaque classe du diagramme devient une classe dans le code (programmation orientée objet).',tags:['POO']},
+  {n:['ct'],e:['a2'],t:'3. L’architecture MVC',d:'Le code est rangé en trois parties : Modèle (les données), Vue (l’écran) et Contrôleur (le chef d’orchestre).',tags:['MVC']},
+  {n:['us','v'],e:['a3','a4'],t:'4. Une action',d:'L’utilisateur clique dans la Vue ; la Vue transmet l’action au Contrôleur.'},
+  {n:['md'],e:['a5'],t:'5. Le Modèle change',d:'Le Contrôleur met à jour le Modèle, qui applique les règles et garde les données.'},
+  {n:['v'],e:['a6'],t:'6. L’écran se met à jour',d:'La Vue affiche les nouvelles données. Chaque partie a un seul rôle : le code est plus clair et plus facile à faire évoluer.'}]},
+
+{id:'word',tab:'🔤 Mot Mystère',title:'Mot Mystère en ligne',sub:'manches · points · Realtime',
+ n:[
+  {id:'h',x:20,y:30,ic:'👑',lb:'Créateur',sm:'langue, indice, manches'},
+  {id:'w',x:270,y:30,ic:'📚',lb:'Liste de mots',sm:'la même pour tous'},
+  {id:'p1',x:20,y:190,ic:'🙋',lb:'Joueur 1',sm:'tape un mot'},
+  {id:'p2',x:20,y:350,ic:'🙋',lb:'Joueur 2',sm:'tape un mot'},
+  {id:'ck',x:520,y:190,ic:'🟥',lb:'Vérification',sm:'rouge / jaune / rien'},
+  {id:'pt',x:780,y:190,ic:'🧮',lb:'Points',sm:'100, 90, 80…'},
+  {id:'rk',x:780,y:350,ic:'🏆',lb:'Classement',sm:'total des manches'}],
+ e:[
+  {id:'w1',a:'h',b:'w'},{id:'w2',a:'w',b:'ck',t:'mot caché'},{id:'w3',a:'p1',b:'ck',t:'essai'},{id:'w4',a:'p2',b:'ck',t:'essai'},
+  {id:'w5',a:'ck',b:'pt',t:'trouvé !'},{id:'w6',a:'pt',b:'rk'}],
+ s:[
+  {n:[],e:[],t:'Deviner le mot, manche après manche',d:'Tout le monde cherche les mêmes mots en même temps. Le plus gros total de points gagne.'},
+  {n:['h','w'],e:['w1'],t:'1. Les réglages',d:'Le créateur choisit la langue, avec ou sans indice (sans indice : la 1re lettre est donnée) et le nombre de manches. La liste de mots est envoyée à tous.'},
+  {n:['p1','p2','ck'],e:['w2','w3','w4'],t:'2. Les essais',d:'Chacun tape ses propositions. Une lettre bien placée devient rouge, une lettre mal placée a un rond jaune.'},
+  {n:['pt'],e:['w5'],t:'3. Les points',d:'Trouvé au 1er essai = 100 points, au 2e = 90… au 6e = 50, raté = 0.'},
+  {n:['rk'],e:['w6'],t:'4. Le classement',d:'Quand tout le monde a fini toutes les manches, on classe par total (puis par rapidité) et le gagnant a son effet winner 🎉.'}]},
+
+{id:'bugs',tab:'🐛 Bug Smash & Memory',title:'Bug Smash & Dev Memory en ligne',sub:'même hasard pour tous',
+ n:[
+  {id:'sd',x:20,y:190,ic:'🎲',lb:'Graine commune',sm:'envoyée par le créateur'},
+  {id:'b',x:270,y:30,ic:'🐛',lb:'Bug Smash',sm:'mêmes bugs, 30 s'},
+  {id:'c',x:270,y:350,ic:'🃏',lb:'Dev Memory',sm:'même jeu de cartes'},
+  {id:'pl',x:520,y:190,ic:'👆',lb:'Les joueurs',sm:'cliquent vite'},
+  {id:'sc',x:780,y:190,ic:'🧮',lb:'Score / coups',sm:'en direct'},
+  {id:'rk',x:780,y:350,ic:'🏆',lb:'Classement',sm:'à la fin'}],
+ e:[
+  {id:'g1',a:'sd',b:'b'},{id:'g2',a:'sd',b:'c'},{id:'g3',a:'b',b:'pl'},{id:'g4',a:'c',b:'pl'},{id:'g5',a:'pl',b:'sc'},{id:'g6',a:'sc',b:'rk'}],
+ s:[
+  {n:[],e:[],t:'Le même hasard pour tout le monde',d:'Pour que la partie soit juste, tout le monde doit avoir les mêmes bugs ou les mêmes cartes, sans les envoyer un par un.'},
+  {n:['sd'],e:[],t:'1. La graine',d:'Au lancement, le créateur envoie un simple nombre : la « graine ». Avec la même graine, un générateur pseudo-aléatoire produit exactement la même suite de hasard chez chacun.',tags:['Seed','PRNG']},
+  {n:['b','c'],e:['g1','g2'],t:'2. Les mêmes parties',d:'Bug Smash : les mêmes bugs aux mêmes moments pendant 30 s. Dev Memory : le même jeu de cartes mélangé.'},
+  {n:['pl'],e:['g3','g4'],t:'3. On joue',d:'Chacun joue sur son écran, à sa vitesse.'},
+  {n:['sc'],e:['g5'],t:'4. Le direct',d:'Les scores (ou paires trouvées et coups) sont partagés en direct dans la liste des joueurs.'},
+  {n:['rk'],e:['g6'],t:'5. Le classement',d:'À la fin : meilleur score pour Bug Smash, moins de coups puis le plus rapide pour Memory.'}]}
 ];
 
 /* ===================== MOTEUR ===================== */
@@ -278,8 +418,11 @@ function render(){const d=cur,s=d.s[step];
  $('#dots').innerHTML=d.s.map((_,i)=>`<button class="${i===step?'on':i<step?'seen':''}" data-i="${i}" aria-label="Étape ${i}">${i===0?'i':i}</button>`).join('')}
 (function anim(now){packets.forEach(p=>{const L=p.p.getTotalLength();const k=((now-p.t0)/1400)%1;const pt=p.p.getPointAtLength(L*k);p.c.setAttribute('cx',pt.x);p.c.setAttribute('cy',pt.y)});requestAnimationFrame(anim)})(performance.now());
 function go(i){step=Math.max(0,Math.min(cur.s.length-1,i));render()}
-function next(){if(step>=cur.s.length-1){stop();go(0)}else go(step+1)}
-function play(){if(playT){stop();return}$('#play').textContent='⏸ Pause';if(step>=cur.s.length-1)go(0);playT=setInterval(()=>{if(step>=cur.s.length-1){stop();return}go(step+1)},3800)}
+function next(){if(step>=cur.s.length-1)go(0);else go(step+1)}
+const DELAY=4200;
+function startTimer(){clearInterval(playT);playT=setInterval(()=>{next()},DELAY)}
+function play(){if(playT){stop();return}$('#play').textContent='⏸ Pause';startTimer()}
+function bump(){if(playT)startTimer()}  // avance manuelle : la lecture auto continue ensuite
 function stop(){clearInterval(playT);playT=null;$('#play').textContent='⏵ Auto'}
 function load(id){stop();cur=D.find(x=>x.id===id)||D[0];step=0;
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.id===cur.id));
@@ -287,12 +430,15 @@ function load(id){stop();cur=D.find(x=>x.id===id)||D[0];step=0;
  build(cur);render();if(location.hash.slice(1)!==cur.id)history.replaceState(null,'','#'+cur.id)}
 $('#tabs').innerHTML=D.map(d=>`<button data-id="${d.id}">${d.tab}</button>`).join('');
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)load(b.dataset.id)});
-$('#next').onclick=()=>{stop();next()};$('#prev').onclick=()=>{stop();go(step-1)};$('#play').onclick=play;$('#reset').onclick=()=>{stop();go(0)};
-$('#dots').addEventListener('click',e=>{const b=e.target.closest('button');if(b){stop();go(+b.dataset.i)}});
-addEventListener('keydown',e=>{if(e.key==='ArrowRight'){stop();next()}else if(e.key==='ArrowLeft'){stop();go(step-1)}else if(e.key===' '){e.preventDefault();play()}});
+$('#next').onclick=()=>{next();bump()};$('#prev').onclick=()=>{go(step-1);bump()};$('#play').onclick=play;$('#reset').onclick=()=>{go(0);bump()};
+$('#dots').addEventListener('click',e=>{const b=e.target.closest('button');if(b){go(+b.dataset.i);bump()}});
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'){next();bump()}else if(e.key==='ArrowLeft'){go(step-1);bump()}else if(e.key===' '){e.preventDefault();play()}else if(e.key==='Escape'&&EMBED){try{parent.postMessage('arch-close',location.origin)}catch(_){}}});
 addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(cur&&id!==cur.id)load(id)});
 $('#yr').textContent=new Date().getFullYear();
+const EMBED=new URLSearchParams(location.search).has('embed');
+if(EMBED)document.body.classList.add('embed');
 load(location.hash.slice(1)||'rag');
+if(EMBED||new URLSearchParams(location.search).has('auto'))play();
 </script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net https://challenges.cloudflare.com; frame-src 'self' https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -319,6 +319,18 @@ h2.sec .hl{background:linear-gradient(90deg,var(--pink),var(--violet));-webkit-b
 .archbanner .at small{font-family:var(--mono);font-size:12px;color:var(--muted)}
 .archbanner .ago{font-family:var(--mono);font-weight:700;color:var(--cyan);white-space:nowrap}
 @media (max-width:600px){.archbanner{flex-wrap:wrap}.archbanner .ago{width:100%}}
+.proj.has-arch{cursor:pointer}
+.proj.has-arch:hover .thumb::before{content:"🧩 Voir le schéma animé";position:absolute;inset:auto 0 12px 0;text-align:center;z-index:3;font-family:var(--mono);font-size:12px;color:#fff;text-shadow:0 0 8px #000}
+.proj .acts .archbtn{border-color:var(--cyan)!important;color:var(--cyan)!important}
+.archmodal{position:fixed;inset:0;z-index:350;background:rgba(3,2,12,.82);backdrop-filter:blur(6px);display:none;place-items:center;padding:14px}
+.archmodal.on{display:grid;animation:viewIn .35s}
+.archbox{width:min(1180px,100%);height:min(860px,94vh);display:flex;flex-direction:column;background:#07051a;border:2px solid var(--cyan);border-radius:20px;box-shadow:0 0 50px rgba(34,240,255,.3);overflow:hidden}
+.archbar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.archbar b{flex:1;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.archbar button,.archbar .archfull{font-family:var(--mono);font-weight:700;font-size:13px;padding:9px 14px;border-radius:10px;border:2px solid var(--pink);background:rgba(255,46,230,.15);color:#fff;text-decoration:none;cursor:pointer}
+.archbar .archfull{border-color:var(--line);background:transparent;color:var(--muted)}
+@media (max-width:600px){.archbar .archfull{display:none}.archmodal{padding:6px}.archbox{height:96vh}}
+.archbox iframe{flex:1;width:100%;border:0;background:#07051a}
 /* LAB */
 .lab{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
 .lab .card{min-height:190px;display:flex;flex-direction:column}
@@ -450,7 +462,7 @@ body.upside{transform:rotate(180deg);transition:transform 1s}
     <div class="rag"><div class="hd"><span>● rag-assistant — démo animée</span><span>simulation</span></div><div id="ragOut"></div></div>
   </div>
   <div class="stats">
-    <div class="card stat"><b data-to="11">0</b><span>projets</span></div>
+    <div class="card stat"><b data-to="12">0</b><span>projets</span></div>
     <div class="card stat"><b data-to="7">0</b><span>langages de programmation</span></div>
     <div class="card stat"><b data-to="4">0</b><span>jeux jouables ici</span></div>
     <div class="card stat"><b data-to="1">0</b><span>entreprise créée (2025)</span></div>
@@ -699,6 +711,13 @@ body.upside{transform:rotate(180deg);transition:transform 1s}
   </div>
 </div>
 
+<div class="archmodal" id="archModal" role="dialog" aria-modal="true" aria-labelledby="archTitle">
+  <div class="archbox">
+    <div class="archbar"><b id="archTitle"></b><a id="archOpen" href="architecture.html" class="archfull">↗ Plein écran</a><button id="archClose" type="button">✕ Fermer</button></div>
+    <iframe id="archFrame" title="Schéma animé du projet"></iframe>
+  </div>
+</div>
+
 <footer><div class="wrap"><span><span class="heart">♥</span> Coder aujourd'hui, jouer demain…</span><span>© <span id="yr"></span> Gaby Hub Dev · Ange Gabriel Gasimba Ntwali · EI · SIREN 941 383 333 · <a href="mentions-legales.html" style="color:var(--muted)">Mentions légales</a></span></div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -709,24 +728,25 @@ window.GH=window.GH||{ready:false,captcha:{enabled:false,async mount(){return nu
 /* ================= DONNÉES ================= */
 const OWNER_EMAIL="ntwaligag@gmail.com";
 const PROJECTS=[
- {t:"Assistant IA pour la vie universitaire",e:"🤖",c:"ia",w:"2026 · en cours",where:"Université Bourgogne Europe · RAG",d:"Un assistant qui répond aux questions des étudiants à partir des documents officiels de l'université, en citant ses sources pour limiter les hallucinations du LLM.",
+ {t:"Assistant IA pour la vie universitaire",arch:"rag",e:"🤖",c:"ia",w:"2026 · en cours",where:"Université Bourgogne Europe · RAG",d:"Un assistant qui répond aux questions des étudiants à partir des documents officiels de l'université, en citant ses sources pour limiter les hallucinations du LLM.",
   pts:["Ingestion et nettoyage des documents publics","Chunking, embeddings et stockage PostgreSQL + pgvector","Chaîne RAG : recherche vectorielle → prompt → réponse sourcée","API REST FastAPI + app web/mobile React, services Docker"],tags:["Python","FastAPI","React","pgvector","RAG","LLM","Docker"],bg:"linear-gradient(135deg,#8b5cff,#22f0ff)"},
- {t:"NtwaliHub Studio : vidéos par IA",e:"🎬",c:"ia",w:"2026",where:"Projet perso · IA générative",url:"https://studio.ntwalihub.com",d:"Une plateforme où l'on écrit ce qu'on veut voir, et l'IA génère la vidéo. Pensée pour les créateurs, les étudiants et les entreprises.",
+ {t:"NtwaliHub Studio : vidéos par IA",arch:"studio",e:"🎬",c:"ia",w:"2026",where:"Projet perso · IA générative",url:"https://studio.ntwalihub.com",d:"Une plateforme où l'on écrit ce qu'on veut voir, et l'IA génère la vidéo. Pensée pour les créateurs, les étudiants et les entreprises.",
   pts:["Génération de vidéos à partir d'un texte (prompt)","Création de compte et connexion des utilisateurs","2 vidéos offertes à l'inscription","En ligne sur studio.ntwalihub.com"],tags:["IA générative","Vidéo","Web app","Comptes utilisateurs"],bg:"linear-gradient(135deg,#ff2ee6,#22f0ff)"},
- {t:"Site vitrine Rukundo Trans",e:"🚚",c:"web",w:"Juil. – août 2026",where:"Développeur Full-Stack · SAS transport & déménagement",d:"Le site de l'entreprise, avec demande de devis en ligne, un assistant IA qui répond aux questions des visiteurs et un référencement local pour attirer des clients de la région.",
+ {t:"Site vitrine Rukundo Trans",arch:"rukundo",e:"🚚",c:"web",w:"Juil. – août 2026",where:"Développeur Full-Stack · SAS transport & déménagement",d:"Le site de l'entreprise, avec demande de devis en ligne, un assistant IA qui répond aux questions des visiteurs et un référencement local pour attirer des clients de la région.",
   pts:["Arborescence et UI responsive mobile first","Composants React, formulaires validés côté client","Assistant IA pour répondre aux questions des clients","Traitement des demandes côté serveur en Node.js","SEO local et mise en production"],tags:["React","Node.js","Assistant IA","HTML/CSS","SEO local"],bg:"linear-gradient(135deg,#ff9f1c,#ff2ee6)"},
- {t:"Météosphère",e:"🌦️",c:"ia",w:"2025 – 2026",where:"Université Bourgogne Europe · Data full-stack",d:"Application de visualisation des données climatiques de Météo-France, pensée pour des utilisateurs non techniques, de la donnée brute au tableau de bord.",
+ {t:"Météosphère",arch:"meteo",e:"🌦️",c:"ia",w:"2025 – 2026",where:"Université Bourgogne Europe · Data full-stack",d:"Application de visualisation des données climatiques de Météo-France, pensée pour des utilisateurs non techniques, de la donnée brute au tableau de bord.",
   pts:["Pipeline ETL Python / pandas","Modèle relationnel PostgreSQL + PostGIS","API Spring Boot MVC sécurisée par JWT","Front Angular avec carte interactive + dashboard Power BI"],tags:["Python","pandas","Spring Boot","Angular","PostGIS","JWT","Power BI","Docker"],bg:"linear-gradient(135deg,#0ea5e9,#39ff88)"},
- {t:"Gaby Hub Dev",e:"🚀",c:"web",w:"2026",where:"Projet perso",d:"Ce site ! Un hub néon avec portfolio, CV interactif, arcade de jeux, multijoueur et un labo d'effets crazy.",pts:[],tags:["HTML","CSS","JavaScript","Canvas"],bg:"linear-gradient(135deg,#8b5cff,#ff2ee6)"},
- {t:"Neon Snake multijoueur",e:"🐍",c:"jeu",w:"2026",where:"Jeu · Gaby Arcade",d:"Snake rétro avec bordure arc-en-ciel, mode duo sur le même clavier et mode en ligne avec des amis.",pts:[],tags:["Canvas","Game loop","Temps réel"],bg:"linear-gradient(135deg,#0a3,#39ff88)",game:"snake"},
- {t:"Mot Mystère FR / EN",e:"🔤",c:"jeu",w:"2026",where:"Jeu · Gaby Arcade",d:"Devine le mot caché grâce à un indice : rouge = bien placé, jaune = mal placé. En français ou en anglais.",pts:[],tags:["JavaScript","Logique de jeu"],bg:"linear-gradient(135deg,#ff3355,#ffe14d)",game:"word"},
- {t:"Crypto : chiffrer & déchiffrer",e:"🔐",c:"soft",w:"Projet",where:"Cryptographie · Sécurité",d:"Un outil pour chiffrer un message et le déchiffrer avec la bonne clé. Sans la clé, le texte reste illisible.",
+ {t:"Gaby Hub Dev",arch:"site",e:"🚀",c:"web",w:"2026",where:"Projet perso",d:"Ce site ! Un hub néon avec portfolio, CV interactif, arcade de jeux, multijoueur et un labo d'effets crazy.",pts:[],tags:["HTML","CSS","JavaScript","Canvas"],bg:"linear-gradient(135deg,#8b5cff,#ff2ee6)"},
+ {t:"Cacahuètes entre amis (Secret Santa)",arch:"cac",e:"🥜",c:"web",w:"Déc. 2026",where:"Projet perso · Sécurité",url:"cacahuetes.html",d:"Un Secret Santa en ligne : tirage fait côté serveur, mot de passe chiffré pour chaque participant et discussions anonymes. Personne ne peut voir le tirage des autres.",pts:["Tirage côté serveur sans couple ensemble","Mots de passe chiffrés (bcrypt) + blocage après 5 erreurs","Discussions anonymes visibles par 2 personnes seulement"],tags:["Supabase","PostgreSQL","bcrypt","Sécurité"],bg:"linear-gradient(135deg,#c8102e,#e8b66a)"},
+ {t:"Neon Snake multijoueur",arch:"multi",e:"🐍",c:"jeu",w:"2026",where:"Jeu · Gaby Arcade",d:"Snake rétro avec bordure arc-en-ciel, mode duo sur le même clavier et mode en ligne avec des amis.",pts:[],tags:["Canvas","Game loop","Temps réel"],bg:"linear-gradient(135deg,#0a3,#39ff88)",game:"snake"},
+ {t:"Mot Mystère FR / EN",arch:"word",e:"🔤",c:"jeu",w:"2026",where:"Jeu · Gaby Arcade",d:"Devine le mot caché grâce à un indice : rouge = bien placé, jaune = mal placé. En français ou en anglais.",pts:[],tags:["JavaScript","Logique de jeu"],bg:"linear-gradient(135deg,#ff3355,#ffe14d)",game:"word"},
+ {t:"Crypto : chiffrer & déchiffrer",arch:"crypto",e:"🔐",c:"soft",w:"Projet",where:"Cryptographie · Sécurité",d:"Un outil pour chiffrer un message et le déchiffrer avec la bonne clé. Sans la clé, le texte reste illisible.",
   pts:["Chiffrement d'un texte avec une clé","Déchiffrement pour retrouver le message d'origine","Comprendre comment on protège une information"],tags:["Cryptographie","Chiffrement","Déchiffrement","Sécurité"],bg:"linear-gradient(135deg,#111,#39ff88)"},
- {t:"Téléchargeur automatique multi-thread",e:"⬇️",c:"soft",w:"Projet",where:"Java · Réseaux",d:"Une application Java qui télécharge des fichiers automatiquement, avec plusieurs téléchargements en parallèle grâce aux threads.",
+ {t:"Téléchargeur automatique multi-thread",arch:"javadl",e:"⬇️",c:"soft",w:"Projet",where:"Java · Réseaux",d:"Une application Java qui télécharge des fichiers automatiquement, avec plusieurs téléchargements en parallèle grâce aux threads.",
   pts:["Téléchargements simultanés avec des threads","Communication réseau","Gestion de la concurrence entre les tâches"],tags:["Java","Threads","Réseau","Concurrence"],bg:"linear-gradient(135deg,#f97316,#22f0ff)"},
- {t:"Gestion d'une animalerie",e:"🐾",c:"soft",w:"Projet",where:"Conception objet · MVC",d:"Une application de gestion d'animalerie, pensée objet du début à la fin : modélisation UML puis architecture MVC.",
+ {t:"Gestion d'une animalerie",arch:"animalerie",e:"🐾",c:"soft",w:"Projet",where:"Conception objet · MVC",d:"Une application de gestion d'animalerie, pensée objet du début à la fin : modélisation UML puis architecture MVC.",
   pts:["Diagramme de classes UML (le schéma des objets)","Architecture MVC : Modèle, Vue, Contrôleur","Programmation orientée objet"],tags:["UML","MVC","POO"],bg:"linear-gradient(135deg,#a855f7,#ffe14d)"},
- {t:"Bug Smash & Dev Memory",e:"🐛",c:"jeu",w:"2026",where:"Jeux · Gaby Arcade",d:"Écrase un max de bugs en 30 secondes, puis entraîne ta mémoire avec des icônes de dev.",pts:[],tags:["JavaScript","Animations CSS"],bg:"linear-gradient(135deg,#ff2ee6,#8b5cff)",game:"bugs"}
+ {t:"Bug Smash & Dev Memory",arch:"bugs",e:"🐛",c:"jeu",w:"2026",where:"Jeux · Gaby Arcade",d:"Écrase un max de bugs en 30 secondes, puis entraîne ta mémoire avec des icônes de dev.",pts:[],tags:["JavaScript","Animations CSS"],bg:"linear-gradient(135deg,#ff2ee6,#8b5cff)",game:"bugs"}
 ];
 const CATS={all:"Tout",ia:"IA & Data",web:"Web",soft:"Java, Réseaux & Sécu",jeu:"Jeux"};
 const TIMELINE=[
@@ -849,9 +869,17 @@ const RAGQ=[
 /* ================= PORTFOLIO ================= */
 let cat='all';
 function renderFilters(){$('#filters').innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="${k===cat?'on':''}" data-c="${k}">${v}</button>`).join('')}
-function renderProjects(){$('#projects').innerHTML=PROJECTS.filter(p=>cat==='all'||p.c===cat).map(p=>`<div class="card proj tilt"><div class="thumb" style="background:${p.bg}"><span class="when">${p.w}</span>${p.e}</div><div class="body"><div class="where">${p.where}</div><h3>${p.t}</h3><p>${p.d}</p>${p.pts.length?`<ul>${p.pts.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}<div class="tags">${p.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>${p.game?`<div class="acts"><a href="#gaming" data-play="${p.game}">▶ Jouer</a><button data-code="${p.game}">🔒 Voir le code</button></div>`:''}${p.url?`<div class="acts"><a href="${p.url}" target="_blank" rel="noopener">🔗 Voir le site</a></div>`:''}</div></div>`).join('');bindFx()}
+function renderProjects(){$('#projects').innerHTML=PROJECTS.filter(p=>cat==='all'||p.c===cat).map(p=>`<div class="card proj tilt${p.arch?' has-arch':''}"${p.arch?` data-arch="${p.arch}" data-title="${p.t}" tabindex="0" role="button" aria-label="Voir le schéma animé : ${p.t}"`:''}><div class="thumb"${p.arch?' title="Clique pour voir le schéma animé"':''} style="background:${p.bg}"><span class="when">${p.w}</span>${p.e}</div><div class="body"><div class="where">${p.where}</div><h3>${p.t}</h3><p>${p.d}</p>${p.pts.length?`<ul>${p.pts.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}<div class="tags">${p.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>${p.game?`<div class="acts"><a href="#gaming" data-play="${p.game}">▶ Jouer</a><button data-code="${p.game}">🔒 Voir le code</button></div>`:''}${(p.url||p.arch)?`<div class="acts">${p.arch?`<button class="archbtn" data-archbtn>🧩 Schéma animé</button>`:''}${p.url?`<a href="${p.url}"${/^https?:/.test(p.url)?' target="_blank" rel="noopener"':''}>🔗 Voir le site</a>`:''}</div>`:''}</div></div>`).join('');bindFx()}
 $('#filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;renderFilters();renderProjects()});
-$('#projects').addEventListener('click',e=>{const a=e.target.closest('[data-play]');if(a)setTimeout(()=>selectGame(a.dataset.play),50);const c=e.target.closest('[data-code]');if(c)openLock(c.dataset.code)});
+$('#projects').addEventListener('click',e=>{const card=e.target.closest('.proj[data-arch]');if(card&&(e.target.closest('[data-archbtn]')||!e.target.closest('a,button'))){e.preventDefault();openArch(card.dataset.arch,card.dataset.title);return}const a=e.target.closest('[data-play]');if(a)setTimeout(()=>selectGame(a.dataset.play),50);const c=e.target.closest('[data-code]');if(c)openLock(c.dataset.code)});
+$('#projects').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.proj[data-arch]')){e.preventDefault();openArch(e.target.dataset.arch,e.target.dataset.title)}});
+/* ---- Schéma animé en fenêtre : démarre tout seul, tourne en boucle jusqu'à « Fermer » ---- */
+function openArch(id,title){const m=$('#archModal');$('#archTitle').textContent='🧩 '+(title||'Schéma animé');$('#archOpen').href='architecture.html#'+id;
+ $('#archFrame').src='architecture.html?embed=1#'+id;m.classList.add('on');document.body.style.overflow='hidden';setTimeout(()=>$('#archClose').focus(),50)}
+function closeArch(){const m=$('#archModal');if(!m.classList.contains('on'))return;m.classList.remove('on');$('#archFrame').src='about:blank';document.body.style.overflow=''}
+$('#archClose').onclick=closeArch;$('#archModal').addEventListener('click',e=>{if(e.target.id==='archModal')closeArch()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeArch()});
+addEventListener('message',e=>{if(e.origin===location.origin&&e.data==='arch-close')closeArch()});
 renderFilters();renderProjects();
 
 /* ================= CV ================= */
