@@ -305,6 +305,13 @@ h2.sec .hl{background:linear-gradient(90deg,var(--pink),var(--violet));-webkit-b
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}
 .legend b{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
 
+.cacbanner{display:flex;align-items:center;gap:16px;text-decoration:none;color:#fff;margin:0 0 22px;padding:16px 20px;border-radius:18px;border:2px solid #e8b66a;background:linear-gradient(120deg,rgba(200,16,46,.35),rgba(232,182,106,.18));box-shadow:0 0 24px rgba(232,182,106,.25)}
+.cacbanner .ce{font-size:34px}
+.cacbanner .ct{flex:1;display:grid;gap:2px}
+.cacbanner .ct b{font-size:17px}
+.cacbanner .ct small{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.cacbanner .cgo{font-family:var(--mono);font-weight:700;color:#e8b66a;white-space:nowrap}
+@media (max-width:600px){.cacbanner{flex-wrap:wrap}.cacbanner .cgo{width:100%}}
 /* LAB */
 .lab{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
 .lab .card{min-height:190px;display:flex;flex-direction:column}
@@ -511,6 +518,11 @@ body.upside{transform:rotate(180deg);transition:transform 1s}
 <section class="view" id="v-gaming">
   <h2 class="sec">Gaby <span class="hl">Arcade</span></h2>
   <p class="sub">// insert coin… ou pas, c'est gratuit</p>
+  <a class="cacbanner magnet" href="cacahuetes.html">
+    <span class="ce">🎁🥜</span>
+    <span class="ct"><b>Cacahuète entre amis (Secret Santa)</b><small>Tirage secret, un mot de passe pour chacun, discussions anonymes avec ton père Noël secret.</small></span>
+    <span class="cgo">Ouvrir →</span>
+  </a>
   <div class="games-tabs" id="gtabs">
     <button data-g="snake" class="on">🐍 Neon Snake</button>
     <button data-g="word">🔤 Mot Mystère</button>

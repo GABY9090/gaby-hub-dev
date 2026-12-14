@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Cacahuètes entre amis · Gaby Hub Dev</title>
+<meta name="description" content="Organise une cacahuète (Secret Santa) entre amis : tirage secret, mot de passe pour chacun et discussions anonymes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a110c);--ink:light-dark(#2a1a10,#f7ece1);--mute:light-dark(#7a6555,#bba796);--red:light-dark(#c8102e,#d92a45);--nut:#e8b66a;--card:light-dark(#fbf2e6,#2a1c14);--line:light-dark(#ecdcc7,#3d2b20);--ok:light-dark(#1d7a3a,#4fd17a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+button,input,textarea,select{font:inherit;font-size:17px}
+button{min-height:48px;border:0;border-radius:999px;padding:0 22px;font-weight:800;cursor:pointer;background:var(--red);color:#fff}
+button.alt{background:var(--bg);color:var(--ink);border:2px solid var(--line)}
+button.link{background:none;color:var(--mute);padding:0 6px;text-decoration:underline;min-height:40px;font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--nut);outline-offset:2px}
+input,textarea,select{width:100%;min-height:48px;border:2px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--bg);color:var(--ink)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{background:var(--red);color:#fff}
+.top .in{max-width:960px;margin:auto;padding:14px 16px;display:flex;align-items:center;gap:10px}
+.top .logo{display:flex;align-items:center;gap:10px;background:none;color:#fff;padding:0;font-family:Fredoka,sans-serif;font-size:22px;font-weight:700}
+.top svg{width:38px;height:38px}
+.top .code{margin-left:auto;background:rgba(255,255,255,.18);border-radius:999px;padding:4px 12px;font-weight:800;letter-spacing:.06em}
+.top .back{color:#fff;opacity:.85;font-size:14px;font-weight:700;text-decoration:none;margin-left:auto}
+.top .code:not([hidden])+.back{margin-left:12px}
+main{max-width:960px;margin:auto;padding:20px 16px 60px}
+.card{background:var(--card);border-radius:22px;padding:22px;margin-bottom:16px}
+.card h2{font-size:28px;margin-bottom:8px}
+.card h3{font-size:21px;margin:22px 0 8px}
+.sub{color:var(--mute);margin:0 0 14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>input,.row>select{flex:1 1 180px}
+.stack{display:grid;gap:10px;max-width:440px}
+.err{color:var(--red);font-weight:800;margin:12px 0 0}
+.okm{color:var(--ok);font-weight:800;margin:12px 0 0}
+.note{color:var(--mute);font-size:15px;margin:10px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;list-style:none;padding:0}
+.chips button,.chips li{min-height:44px;padding:0 16px;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:999px;display:flex;align-items:center;gap:6px;font-weight:600}
+.chips li button{border:0;min-height:36px;padding:0 8px;color:var(--mute)}
+.chips .on{border-color:var(--red)}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:center;margin:8px 0 22px}
+.hero h1{font-size:clamp(38px,8vw,58px);font-weight:700}
+.hero p{font-size:19px;color:var(--mute);margin:12px 0 0;max-width:34ch}
+.hero svg{width:100%;max-height:250px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.choice{display:block;text-align:left;border-radius:22px;padding:22px;min-height:130px;height:auto}
+.choice strong{display:block;font-family:Fredoka,sans-serif;font-size:26px;margin-bottom:6px}
+.choice span{font-weight:600;opacity:.9}
+.choice.alt{background:var(--nut);color:#2a1a10;border:0}
+.choice.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line);min-height:90px}
+@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}.hero svg{max-height:140px;order:-1}}
+.result{background:var(--nut);color:#2a1a10;text-align:center}
+.result .sub{color:#5a3d22}
+.big{font-family:Fredoka,sans-serif;font-size:clamp(46px,12vw,80px);font-weight:700;margin:8px 0 16px;color:#8f0a20;min-height:1.1em;overflow-wrap:anywhere}
+.big.rolling{color:#5a3d22;opacity:.7}
+.result button.alt{background:#fff;border-color:#fff;color:#2a1a10}
+.chats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.chat{display:flex;flex-direction:column;gap:6px;height:260px;overflow-y:auto;padding:10px;background:var(--bg);border-radius:14px;margin-bottom:10px}
+.chat .b{max-width:85%;padding:8px 12px;border-radius:16px;background:var(--card);white-space:pre-wrap;overflow-wrap:anywhere}
+.chat .b.me{align-self:flex-end;background:var(--red);color:#fff}
+.chat .empty{color:var(--mute);font-size:15px;margin:auto;text-align:center}
+.chats h3{font-size:22px;margin-top:0}
+.step{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font-size:16px;margin-right:8px;font-family:Nunito,sans-serif}
+.codebox{font-family:Fredoka,sans-serif;font-size:clamp(46px,13vw,76px);font-weight:700;letter-spacing:.12em;color:var(--red);margin:4px 0 12px;user-select:all}
+.share{background:var(--bg);border-radius:14px;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0;text-align:left}
+.plist{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
+.plist li{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:8px 8px 8px 14px;flex-wrap:wrap}
+.plist .st{font-size:14px;color:var(--mute);font-weight:700}
+.plist button{min-height:38px;font-size:14px;padding:0 14px}
+.pw{position:relative}
+.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:36px;padding:0 10px;background:none;color:var(--mute);font-size:14px}
+.meter{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--red);transition:width .2s,background .2s}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+ <button class="logo" id="homeBtn" aria-label="Accueil des cacahuètes">
+  <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 32c0-12 8-18 16-16 4 1 5 4 6 4s2-3 6-4c8-2 16 4 16 16s-8 18-16 16c-4-1-5-4-6-4s-2 3-6 4c-8 2-16-4-16-16z" fill="#e8b66a" stroke="#fff" stroke-width="3"/><rect x="29" y="14" width="6" height="36" fill="#fff"/></svg>
+  Cacahuètes
+ </button>
+ <span class="code" id="topCode" hidden></span>
+ <a class="back" href="index.html#gaming">← Gaby Hub Dev</a>
+</div></header>
+
+<main>
+ <div class="card" id="load" style="text-align:center">Chargement…</div>
+
+ <!-- ACCUEIL -->
+ <section id="home" hidden>
+  <div class="hero">
+   <div>
+    <h1>Le tirage des cacahuètes</h1>
+    <p>Chacun tire en secret la personne à qui il offre un cadeau. Personne ne voit le tirage des autres, pas même l'organisateur.</p>
+   </div>
+   <svg viewBox="0 0 300 220" role="img" aria-label="Une cacahuète emballée comme un cadeau">
+    <g transform="rotate(-18 150 115)">
+     <path d="M70 115c0-38 26-58 52-52 14 3 22 12 28 12s14-9 28-12c26-6 52 14 52 52s-26 58-52 52c-14-3-22-12-28-12s-14 9-28 12c-26 6-52-14-52-52z" fill="#e8b66a" stroke="#9c6a2a" stroke-width="4"/>
+     <g fill="#c98f45"><circle cx="100" cy="100" r="4"/><circle cx="118" cy="128" r="4"/><circle cx="96" cy="135" r="3"/><circle cx="190" cy="98" r="4"/><circle cx="205" cy="125" r="3"/><circle cx="180" cy="135" r="4"/></g>
+     <rect x="141" y="58" width="18" height="114" fill="#c8102e"/>
+     <rect x="68" y="106" width="164" height="16" fill="#c8102e"/>
+     <path d="M150 62c-22-30-48-24-40-6 6 12 28 10 40 6zM150 62c22-30 48-24 40-6-6 12-28 10-40 6z" fill="#c8102e"/>
+    </g>
+   </svg>
+  </div>
+  <div class="choices">
+   <button class="choice" id="goJoin"><strong>Rejoindre une cacahuète</strong><span>J'ai reçu un code</span></button>
+   <button class="choice alt" id="goCreate"><strong>Créer une cacahuète</strong><span>J'organise pour mon groupe</span></button>
+  </div>
+  <div class="choices" style="margin-top:14px">
+   <button class="choice ghost" id="goManage"><strong style="font-size:21px">Gérer ma cacahuète</strong><span>Je suis l'organisateur (code + mot de passe)</span></button>
+  </div>
+  <div id="resume" style="margin-top:18px"></div>
+ </section>
+
+ <!-- REJOINDRE : CODE -->
+ <section class="card" id="join" hidden>
+  <h2>Rejoindre une cacahuète</h2>
+  <p class="sub">Tape le code que l'organisateur t'a envoyé.</p>
+  <form id="joinF" class="row"><input id="joinCode" maxlength="12" placeholder="Ex. : K7M2QX" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:.1em;font-weight:800" required><button>Continuer</button></form>
+  <p class="err" id="joinErr" hidden></p>
+ </section>
+
+ <!-- REJOINDRE : PRÉNOM -->
+ <section class="card" id="name" hidden>
+  <h2 id="gName"></h2>
+  <p class="sub">Qui es-tu ? Appuie sur ton prénom.</p>
+  <div class="chips" id="nameList"></div>
+  <p class="note">Ton prénom n'est pas dans la liste ? Demande à l'organisateur de l'ajouter.</p>
+ </section>
+
+ <!-- MOT DE PASSE : CRÉER OU ENTRER -->
+ <section class="card" id="pass" hidden>
+  <h2 id="passTitle"></h2>
+  <p class="sub" id="passSub"></p>
+  <form id="passF" class="stack">
+   <div class="pw"><input id="pw1" type="password" minlength="6" maxlength="72" autocomplete="current-password" placeholder="Mot de passe (6 caractères minimum)" required><button type="button" data-eye="pw1">Voir</button></div>
+   <div class="meter" id="meter" hidden><i></i></div>
+   <div class="pw" id="pw2box" hidden><input id="pw2" type="password" minlength="6" maxlength="72" autocomplete="new-password" placeholder="Confirme ton mot de passe"><button type="button" data-eye="pw2">Voir</button></div>
+   <div class="row"><button id="passBtn">Continuer</button><button type="button" class="link" id="passBack">Ce n'est pas moi</button></div>
+  </form>
+  <p class="err" id="passErr" hidden></p>
+  <p class="note" id="passNote"></p>
+ </section>
+
+ <!-- RÉSULTAT -->
+ <section id="res" hidden>
+  <div class="card result">
+   <p class="sub" style="margin:0" id="resSub"></p>
+   <div class="big" id="tName"></div>
+   <div class="row" style="justify-content:center"><button id="drawBtn">Faire le tirage</button><button class="alt" id="toggleBtn" hidden>Cacher le nom</button></div>
+   <p class="note" style="color:#5a3d22">Chut, c'est un secret 🤫</p>
+  </div>
+  <div class="chats" id="chats" hidden>
+   <div class="card">
+    <h3>Ma cacahuète</h3>
+    <p class="sub">Pose-lui tes questions (taille, goûts…) : il ou elle ne saura pas que c'est toi.</p>
+    <div class="chat" id="giveList"></div>
+    <form class="row" id="giveF"><input id="giveIn" maxlength="500" placeholder="Tu fais quelle pointure ?"><button>Envoyer</button></form>
+   </div>
+   <div class="card">
+    <h3>Mon père Noël secret</h3>
+    <p class="sub">La personne qui t'a tiré. Dis-lui ce qui te ferait plaisir.</p>
+    <div class="chat" id="getList"></div>
+    <form class="row" id="getF"><input id="getIn" maxlength="500" placeholder="J'adore le chocolat noir…"><button>Envoyer</button></form>
+   </div>
+  </div>
+  <p style="text-align:center"><button class="link" id="leave">Se déconnecter</button></p>
+ </section>
+
+ <!-- CRÉER / MODIFIER -->
+ <section class="card" id="create" hidden>
+  <h2 id="createTitle">Créer une cacahuète</h2>
+  <p class="sub">Les participants ne verront pas cette page.</p>
+  <h3><span class="step">1</span>Le nom</h3>
+  <input id="cName" maxlength="40" value="Cacahuètes du Nouvel An">
+  <h3><span class="step">2</span>Les prénoms</h3>
+  <form id="addF" class="row"><input id="addN" maxlength="200" placeholder="Prénom (ou plusieurs, séparés par des virgules)"><button class="alt">Ajouter</button></form>
+  <ul class="chips" id="cList"></ul>
+  <h3><span class="step">3</span>Les couples</h3>
+  <p class="note" style="margin-top:0">Deux personnes en couple ne se tireront pas entre elles.</p>
+  <div class="row" style="margin-top:8px"><select id="cA" aria-label="Première personne"></select><select id="cB" aria-label="Deuxième personne"></select><button class="alt" id="cpAdd" type="button">C'est un couple</button></div>
+  <ul class="chips" id="cpList"></ul>
+  <div id="orgPwBox">
+   <h3><span class="step">4</span>Ton mot de passe d'organisateur</h3>
+   <p class="note" style="margin-top:0">Il te servira à modifier la liste ou à réinitialiser le mot de passe d'un participant. Note-le bien !</p>
+   <div class="stack" style="margin-top:8px">
+    <div class="pw"><input id="oPw1" type="password" minlength="6" maxlength="72" autocomplete="new-password" placeholder="Mot de passe (6 caractères minimum)"><button type="button" data-eye="oPw1">Voir</button></div>
+    <div class="pw"><input id="oPw2" type="password" minlength="6" maxlength="72" autocomplete="new-password" placeholder="Confirme le mot de passe"><button type="button" data-eye="oPw2">Voir</button></div>
+   </div>
+  </div>
+  <p class="note" id="editNote" hidden>⚠️ Enregistrer refait le tirage pour tout le monde et efface les discussions. Les participants gardent leur mot de passe.</p>
+  <div class="row" style="margin-top:24px"><button id="createBtn">Créer la cacahuète</button><button class="link" id="createCancel" type="button">Annuler</button></div>
+  <p class="err" id="createErr" hidden></p>
+ </section>
+
+ <!-- ORGANISATEUR : CONNEXION -->
+ <section class="card" id="manage" hidden>
+  <h2>Gérer ma cacahuète</h2>
+  <p class="sub">Entre le code et ton mot de passe d'organisateur.</p>
+  <form id="manageF" class="stack">
+   <input id="mCode" maxlength="12" placeholder="Code (ex. : K7M2QX)" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:.1em;font-weight:800" required>
+   <div class="pw"><input id="mPw" type="password" maxlength="72" autocomplete="current-password" placeholder="Mot de passe d'organisateur" required><button type="button" data-eye="mPw">Voir</button></div>
+   <div class="row"><button>Ouvrir</button></div>
+  </form>
+  <p class="err" id="manageErr" hidden></p>
+ </section>
+
+ <!-- ORGANISATEUR : TABLEAU -->
+ <section id="admin" hidden>
+  <div class="card" style="text-align:center">
+   <h2 id="aTitle">Ta cacahuète est prête !</h2>
+   <p class="sub">Envoie ce message à tout le monde.</p>
+   <div class="codebox" id="aCode"></div>
+   <div class="share" id="aShare"></div>
+   <div class="row" style="justify-content:center"><button id="copyBtn">Copier le message</button><button class="alt" id="meToo">Participer moi aussi</button></div>
+   <p class="note" id="copyOk"></p>
+  </div>
+  <div class="card">
+   <h3 style="margin-top:0">Participants</h3>
+   <p class="note" style="margin-top:0">✅ = a créé son mot de passe · ⏳ = pas encore venu. Tu ne vois jamais le tirage, c'est secret pour toi aussi.</p>
+   <ul class="plist" id="aList"></ul>
+   <h3>Couples</h3>
+   <ul class="chips" id="aCouples"></ul>
+   <div class="row" style="margin-top:20px"><button class="alt" id="editBtn">Modifier la liste</button><button class="link" id="adminOut">Quitter</button></div>
+   <p class="okm" id="adminOk" hidden></p>
+   <p class="err" id="adminErr" hidden></p>
+  </div>
+ </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const ss={get(k,d){try{const v=sessionStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{sessionStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
+const cfg=window.GH_CONFIG||{};
+const sb=(window.supabase&&cfg.SUPABASE_URL&&!/XXXX/.test(cfg.SUPABASE_URL))?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
+const SITE=location.origin+location.pathname;
+
+/* ---------- Appels au serveur (fonctions cac_* de Supabase) ---------- */
+const ERR={mauvais_mot_de_passe:'Mot de passe incorrect.',bloque:'Trop d’essais ratés : réessaie dans 15 minutes.',personne_inconnue:'Ce prénom n’est pas dans cette cacahuète.',
+ pas_de_mot_de_passe:'Tu n’as pas encore créé ton mot de passe.',mot_de_passe_trop_court:'Le mot de passe doit faire au moins 6 caractères.',mot_de_passe_deja_cree:'Ce prénom a déjà un mot de passe.',
+ code_inconnu:'Ce code n’existe pas. Vérifie-le avec l’organisateur.',au_moins_3:'Il faut au moins 3 prénoms.',trop_de_personnes:'60 personnes maximum.',
+ tirage_impossible:'Impossible de faire le tirage avec ces couples. Ajoute des prénoms ou retire un couple.',trop_de_messages:'Doucement ! Attends une minute avant d’envoyer d’autres messages.',pas_de_tirage:'Le tirage n’est pas prêt.'};
+function msg(e){const k=(e&&(e.message||e.error||e))||'';for(const key in ERR)if(String(k).includes(key))return ERR[key];return'Oups, problème de connexion. Réessaie.'}
+async function rpc(fn,args){if(!sb)throw new Error('offline');const{data,error}=await sb.rpc(fn,args);if(error)throw new Error(error.message);if(data&&data.error)throw new Error(data.error);return data}
+
+/* ---------- Écrans ---------- */
+const VIEWS=['load','home','join','name','pass','res','create','manage','admin'];
+function view(v){for(const x of VIEWS)$('#'+x).hidden=x!==v;window.scrollTo(0,0)}
+function setCode(c){$('#topCode').hidden=!c;$('#topCode').textContent=c||''}
+function showErr(el,t){el.hidden=!t;el.textContent=t||''}
+$$('[data-eye]').forEach(b=>b.addEventListener('click',()=>{const i=$('#'+b.dataset.eye);i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'Voir':'Cacher'}));
+
+let G=null;            // cacahuète publique {code,name,people:[{name,has_pass}]}
+let S=null;            // session participant {code,name,pass}
+let A=null;            // session organisateur {code,pass,data}
+let pollT=null,draft=null,editing=false;
+
+function goHome(){stopPoll();setCode('');G=null;
+ const last=ls.get('cac-last',null),orgs=ls.get('cac-orgs',[]);
+ $('#resume').innerHTML=(last?`<button class="alt" data-resume>Revoir ma cacahuète : ${esc(last.name)} (${esc(last.code)})</button> `:'')+orgs.map((o,i)=>`<button class="link" data-manage="${i}">Gérer « ${esc(o.name)} » (${esc(o.code)})</button>`).join(' ');
+ view('home')}
+$('#homeBtn').addEventListener('click',goHome);
+$('#goJoin').addEventListener('click',()=>{showErr($('#joinErr'));view('join');$('#joinCode').focus()});
+$('#goCreate').addEventListener('click',()=>openCreate(null));
+$('#goManage').addEventListener('click',()=>{showErr($('#manageErr'));$('#mPw').value='';view('manage');$('#mCode').focus()});
+$('#resume').addEventListener('click',async e=>{
+ const r=e.target.closest('[data-resume]'),m=e.target.closest('[data-manage]');
+ if(r){const l=ls.get('cac-last',null);if(l){await openGroup(l.code);pickName(l.name)}}
+ if(m){const o=ls.get('cac-orgs',[])[+m.dataset.manage];if(o){$('#mCode').value=o.code;$('#mPw').value='';showErr($('#manageErr'));view('manage');$('#mPw').focus()}}
+});
+
+/* ---------- Rejoindre ---------- */
+const cleanCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+async function openGroup(code){
+ code=cleanCode(code);if(code.length<4)throw new Error('code_inconnu');
+ const g=await rpc('cac_group',{p_code:code});if(!g)throw new Error('code_inconnu');
+ G=g;setCode(g.code);$('#gName').textContent=g.name;
+ $('#nameList').innerHTML=g.people.map(p=>`<button type="button" data-pick="${esc(p.name)}">${p.has_pass?'🔒 ':''}${esc(p.name)}</button>`).join('');
+ view('name');return g}
+$('#joinF').addEventListener('submit',async e=>{e.preventDefault();const er=$('#joinErr');showErr(er);
+ try{await openGroup($('#joinCode').value)}catch(err){showErr(er,msg(err))}});
+$('#nameList').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b)pickName(b.dataset.pick)});
+let passMode='login',passName='';
+function pickName(n){const p=G&&G.people.find(x=>norm(x.name)===norm(n));if(!p)return;passName=p.name;passMode=p.has_pass?'login':'create';
+ $('#pw1').value='';$('#pw2').value='';showErr($('#passErr'));
+ if(passMode==='create'){$('#passTitle').textContent='Salut '+p.name+' ! 👋';$('#passSub').textContent='Première visite : crée ton mot de passe. Il protège ton tirage et tes discussions.';
+  $('#pw2box').hidden=false;$('#meter').hidden=false;$('#pw1').autocomplete='new-password';$('#passBtn').textContent='Créer mon mot de passe';
+  $('#passNote').textContent='6 caractères minimum. Garde-le bien : en cas d’oubli, l’organisateur pourra le réinitialiser.'}
+ else{$('#passTitle').textContent='Re-bonjour '+p.name+' !';$('#passSub').textContent='Entre ton mot de passe.';
+  $('#pw2box').hidden=true;$('#meter').hidden=true;$('#pw1').autocomplete='current-password';$('#passBtn').textContent='Voir ma cacahuète';
+  $('#passNote').textContent='Mot de passe oublié ? Demande à l’organisateur de le réinitialiser.'}
+ view('pass');$('#pw1').focus()}
+$('#pw1').addEventListener('input',()=>{const v=$('#pw1').value;let s=0;if(v.length>=6)s++;if(v.length>=10)s++;if(/[A-Z]/.test(v)&&/[a-z]/.test(v))s++;if(/\d/.test(v))s++;if(/[^A-Za-z0-9]/.test(v))s++;
+ const i=$('#meter i');i.style.width=Math.min(100,s*20)+'%';i.style.background=s<2?'#c8102e':s<4?'#e8b66a':'#1d7a3a'});
+$('#passBack').addEventListener('click',()=>{if(G)openGroup(G.code).catch(()=>goHome());else goHome()});
+$('#passF').addEventListener('submit',async e=>{e.preventDefault();const er=$('#passErr');showErr(er);const p1=$('#pw1').value,btn=$('#passBtn');
+ if(p1.length<6){showErr(er,ERR.mot_de_passe_trop_court);return}
+ if(passMode==='create'&&p1!==$('#pw2').value){showErr(er,'Les deux mots de passe ne sont pas identiques.');return}
+ btn.disabled=true;
+ try{if(passMode==='create')await rpc('cac_set_password',{p_code:G.code,p_name:passName,p_pass:p1});
+  const me=await rpc('cac_me',{p_code:G.code,p_name:passName,p_pass:p1});
+  S={code:G.code,name:passName,pass:p1};ss.set('cac-session',S);ls.set('cac-last',{code:G.code,name:passName});
+  showResult(me)}
+ catch(err){showErr(er,msg(err))}
+ btn.disabled=false});
+
+/* ---------- Résultat + tirage ---------- */
+let target='',shown=true;
+function showResult(me){view('res');setCode(S.code);target=me.gives_to||'';
+ $('#resSub').innerHTML='Salut <strong>'+esc(me.me)+'</strong> ! Tu offres un cadeau à…';
+ const t=$('#tName');t.classList.remove('rolling');
+ if(!target){t.textContent='';$('#drawBtn').hidden=true;$('#toggleBtn').hidden=true;$('#chats').hidden=true;$('#resSub').textContent='Le tirage n’est pas prêt, demande à l’organisateur.';return}
+ const drawn=ls.get('cac-drawn-'+S.code+'-'+norm(S.name),false);
+ if(!drawn){t.textContent='?';$('#drawBtn').hidden=false;$('#toggleBtn').hidden=true;$('#chats').hidden=true;return}
+ shown=true;t.textContent=target;$('#drawBtn').hidden=true;$('#toggleBtn').hidden=false;$('#toggleBtn').textContent='Cacher le nom';
+ $('#chats').hidden=false;startPoll()}
+$('#drawBtn').addEventListener('click',()=>{const t=$('#tName'),others=(G?G.people.map(p=>p.name):[target]).filter(n=>norm(n)!==norm(S.name));
+ $('#drawBtn').hidden=true;t.classList.add('rolling');const fast=matchMedia('(prefers-reduced-motion:reduce)').matches;let n=0;
+ const iv=setInterval(()=>{t.textContent=others[n++%Math.max(1,others.length)]||'?';if(n>(fast?1:18)){clearInterval(iv);ls.set('cac-drawn-'+S.code+'-'+norm(S.name),true);showResult({me:S.name,gives_to:target})}},fast?50:110)});
+$('#toggleBtn').addEventListener('click',()=>{shown=!shown;$('#tName').textContent=shown?target:'• • •';$('#toggleBtn').textContent=shown?'Cacher le nom':'Voir le nom'});
+$('#leave').addEventListener('click',()=>{stopPoll();S=null;ss.del('cac-session');goHome()});
+
+/* ---------- Discussions anonymes (rafraîchies toutes les 4 s) ---------- */
+const last={give:'',get:''};
+function drawChat(el,list){el.innerHTML=list.length?list.map(m=>`<div class="b${m.mine?' me':''}">${esc(m.body)}</div>`).join(''):'<div class="empty">Aucun message pour l’instant.</div>';el.scrollTop=el.scrollHeight}
+async function loadThread(t){if(!S)return;try{const d=await rpc('cac_messages',{p_code:S.code,p_name:S.name,p_pass:S.pass,p_thread:t});const k=JSON.stringify(d.messages);if(k!==last[t]){last[t]=k;drawChat($(t==='give'?'#giveList':'#getList'),d.messages)}}catch(e){if(/mauvais|bloque|pas_de_mot/.test(e.message)){stopPoll();S=null;ss.del('cac-session');goHome()}}}
+function startPoll(){stopPoll();last.give=last.get='';drawChat($('#giveList'),[]);drawChat($('#getList'),[]);const tick=()=>{if(document.hidden)return;loadThread('give');loadThread('get')};tick();pollT=setInterval(tick,4000)}
+function stopPoll(){clearInterval(pollT);pollT=null}
+async function send(input,thread){const text=input.value.trim().slice(0,500);if(!text||!S)return;input.value='';
+ try{await rpc('cac_send',{p_code:S.code,p_name:S.name,p_pass:S.pass,p_thread:thread,p_body:text});await loadThread(thread)}
+ catch(e){input.value=text;input.placeholder=msg(e)}}
+$('#giveF').addEventListener('submit',e=>{e.preventDefault();send($('#giveIn'),'give')});
+$('#getF').addEventListener('submit',e=>{e.preventDefault();send($('#getIn'),'get')});
+
+/* ---------- Créer / modifier ---------- */
+function openCreate(data){editing=!!data;
+ draft={name:data?data.name:'Cacahuètes du Nouvel An',people:data?data.people.map(p=>p.name):[],couples:data?(data.couples||[]).map(c=>[c[0],c[1]]):[]};
+ $('#createTitle').textContent=editing?'Modifier la cacahuète':'Créer une cacahuète';
+ $('#createBtn').textContent=editing?'Enregistrer et refaire le tirage':'Créer la cacahuète';
+ $('#orgPwBox').hidden=editing;$('#editNote').hidden=!editing;
+ $('#cName').value=draft.name;$('#oPw1').value='';$('#oPw2').value='';showErr($('#createErr'));
+ renderDraft();view('create')}
+function renderDraft(){const ps=draft.people;
+ $('#cList').innerHTML=ps.map((n,i)=>`<li>${esc(n)}<button data-rm="${i}" aria-label="Retirer ${esc(n)}">✕</button></li>`).join('')||'<li style="border:0;background:none;color:var(--mute)">Aucun prénom pour l’instant</li>';
+ const opts=ps.map(n=>`<option>${esc(n)}</option>`).join('');
+ for(const[s,i]of[['#cA',0],['#cB',1]]){const el=$(s),v=el.value;el.innerHTML=opts;el.value=ps.includes(v)?v:(ps[i]||'')}
+ $('#cpList').innerHTML=draft.couples.map(([a,b],i)=>`<li>${esc(a)} &amp; ${esc(b)}<button data-cp="${i}" aria-label="Supprimer ce couple">✕</button></li>`).join('')||'<li style="border:0;background:none;color:var(--mute)">Aucun couple</li>'}
+$('#addF').addEventListener('submit',e=>{e.preventDefault();
+ for(const raw of $('#addN').value.split(/[,;\n]/)){const n=raw.trim().replace(/\s+/g,' ').slice(0,30);if(n&&!draft.people.some(p=>norm(p)===norm(n)))draft.people.push(n)}
+ $('#addN').value='';renderDraft();$('#addN').focus()});
+$('#cList').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const n=draft.people[+b.dataset.rm];draft.people.splice(+b.dataset.rm,1);draft.couples=draft.couples.filter(c=>!c.includes(n));renderDraft()});
+$('#cpAdd').addEventListener('click',()=>{const a=$('#cA').value,b=$('#cB').value;if(!a||!b||a===b)return;draft.couples=draft.couples.filter(([x,y])=>![a,b].includes(x)&&![a,b].includes(y));draft.couples.push([a,b]);renderDraft()});
+$('#cpList').addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(b){draft.couples.splice(+b.dataset.cp,1);renderDraft()}});
+$('#createCancel').addEventListener('click',()=>editing&&A?showAdmin():goHome());
+$('#createBtn').addEventListener('click',async()=>{const er=$('#createErr');showErr(er);
+ draft.name=$('#cName').value.trim().slice(0,40)||'Cacahuètes';
+ if(draft.people.length<3){showErr(er,ERR.au_moins_3);return}
+ if(!editing){const p1=$('#oPw1').value;if(p1.length<6){showErr(er,'Ton mot de passe d’organisateur doit faire au moins 6 caractères.');return}if(p1!==$('#oPw2').value){showErr(er,'Les deux mots de passe ne sont pas identiques.');return}}
+ const btn=$('#createBtn');btn.disabled=true;
+ try{
+  if(editing){await rpc('cac_admin_update',{p_code:A.code,p_admin_pass:A.pass,p_name:draft.name,p_people:draft.people,p_couples:draft.couples});
+   await openAdmin(A.code,A.pass,false);showErr($('#adminErr'));$('#adminOk').hidden=false;$('#adminOk').textContent='✓ Enregistré. Le tirage a été refait pour tout le monde.'}
+  else{const p1=$('#oPw1').value;const code=await rpc('cac_create',{p_name:draft.name,p_admin_pass:p1,p_people:draft.people,p_couples:draft.couples});
+   ls.set('cac-orgs',[{code,name:draft.name},...ls.get('cac-orgs',[]).filter(o=>o.code!==code)].slice(0,10));
+   await openAdmin(code,p1,true)}
+ }catch(err){showErr(er,msg(err))}
+ btn.disabled=false});
+
+/* ---------- Organisateur ---------- */
+$('#manageF').addEventListener('submit',async e=>{e.preventDefault();const er=$('#manageErr');showErr(er);
+ try{await openAdmin(cleanCode($('#mCode').value),$('#mPw').value,false)}catch(err){showErr(er,msg(err))}});
+async function openAdmin(code,pass,fresh){const d=await rpc('cac_admin_get',{p_code:code,p_admin_pass:pass});
+ A={code,pass,data:d};ss.set('cac-admin',A);
+ const orgs=ls.get('cac-orgs',[]);if(!orgs.some(o=>o.code===code))ls.set('cac-orgs',[{code,name:d.name},...orgs].slice(0,10));
+ $('#aTitle').textContent=fresh?'Ta cacahuète est prête ! 🎉':d.name;showAdmin()}
+function showAdmin(){const d=A.data;setCode(A.code);$('#adminOk').hidden=true;showErr($('#adminErr'));
+ $('#aCode').textContent=A.code;
+ const link=SITE+'?code='+A.code;
+ $('#aShare').textContent=`On fait une cacahuète « ${d.name} » ! 🥜🎁\nClique ici pour participer : ${link}\n(Le code, si on te le demande : ${A.code})\nChoisis ton prénom, crée ton mot de passe, et découvre à qui tu offres !`;
+ $('#aList').innerHTML=d.people.map(p=>`<li><span>${p.has_pass?'✅':'⏳'} ${esc(p.name)}</span>${p.has_pass?`<button class="alt" data-reset="${esc(p.name)}">Réinitialiser le mot de passe</button>`:'<span class="st">pas encore venu</span>'}</li>`).join('');
+ $('#aCouples').innerHTML=(d.couples||[]).map(([a,b])=>`<li>${esc(a)} &amp; ${esc(b)}</li>`).join('')||'<li style="border:0;background:none;color:var(--mute)">Aucun couple</li>';
+ $('#copyOk').textContent='';view('admin')}
+$('#aList').addEventListener('click',async e=>{const b=e.target.closest('[data-reset]');if(!b)return;const n=b.dataset.reset;
+ if(!confirm('Réinitialiser le mot de passe de '+n+' ? Il ou elle en créera un nouveau à sa prochaine visite.'))return;
+ try{await rpc('cac_admin_reset',{p_code:A.code,p_admin_pass:A.pass,p_person:n});await openAdmin(A.code,A.pass,false);$('#adminOk').hidden=false;$('#adminOk').textContent='✓ Mot de passe de '+n+' réinitialisé.'}
+ catch(err){showErr($('#adminErr'),msg(err))}});
+$('#copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#aShare').textContent);$('#copyOk').textContent='Copié ! Colle-le dans ton groupe.'}
+ catch(e){const r=document.createRange();r.selectNodeContents($('#aShare'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('#copyOk').textContent='Le message est sélectionné : copie-le.'}});
+$('#meToo').addEventListener('click',()=>openGroup(A.code).catch(err=>showErr($('#adminErr'),msg(err))));
+$('#editBtn').addEventListener('click',()=>openCreate(A.data));
+$('#adminOut').addEventListener('click',()=>{A=null;ss.del('cac-admin');goHome()});
+
+/* ---------- Démarrage ---------- */
+(async()=>{
+ if(!sb){$('#load').textContent='Le site n’est pas encore relié à sa base de données.';return}
+ const q=new URLSearchParams(location.search).get('code');
+ const sess=ss.get('cac-session',null);
+ try{
+  if(q){$('#joinCode').value=cleanCode(q);await openGroup(q);return}
+  if(sess){try{const me=await rpc('cac_me',{p_code:sess.code,p_name:sess.name,p_pass:sess.pass});S=sess;await openGroup(sess.code).catch(()=>{});showResult(me);return}catch(e){ss.del('cac-session')}}
+ }catch(err){view('join');showErr($('#joinErr'),msg(err));return}
+ goHome();
+})();
+}
+</script>
+</body>
+</html>
