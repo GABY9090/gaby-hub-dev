@@ -384,7 +384,7 @@ const D=[
   {id:'adr',x:20,y:270,ic:'🏠',lb:'API Adresse',sm:'adresses → GPS'},
   {id:'it',x:270,y:150,ic:'🛣️',lb:'Itinéraire',sm:'trajet le plus rapide'},
   {id:'g',x:520,y:30,ic:'🚧',lb:'Gares de péage',sm:'sur ta route'},
-  {id:'px',x:520,y:200,ic:'💶',lb:'Tarifs APRR',sm:'open data 2026'},
+  {id:'px',x:520,y:200,ic:'💶',lb:'Tarifs officiels',sm:'APRR · AREA · Vinci'},
   {id:'nt',x:780,y:30,ic:'🛤️',lb:'Sans péage',sm:'temps entre gares'},
   {id:'alg',x:780,y:200,ic:'🧮',lb:'Algorithme',sm:'teste les coupures'},
   {id:'res',x:650,y:370,ic:'✅',lb:'Le bon plan',sm:'−X € · +Y min'}],
@@ -397,7 +397,7 @@ const D=[
   {n:['u','adr'],e:['r1'],t:'1. Ton trajet',d:'Le site prend ta position (si tu acceptes) et tes destinations. L’API Adresse de l’État les transforme en coordonnées GPS.',tags:['Géolocalisation','API Adresse']},
   {n:['it'],e:['r2'],t:'2. L’itinéraire',d:'Valhalla calcule le trajet le plus rapide et indique quels morceaux sont payants.',tags:['Valhalla','OpenStreetMap']},
   {n:['g'],e:['r3'],t:'3. Les gares sur ta route',d:'Le programme repère les gares de péage que tu croises, dans l’ordre, de l’entrée jusqu’à la barrière de sortie.'},
-  {n:['px'],e:['r5'],t:'4. Les vrais prix',d:'Les tarifs viennent des grilles officielles APRR 2026, publiées en open data sur data.gouv.fr : le prix exact entre chaque paire de gares.',tags:['Open data']},
+  {n:['px'],e:['r5'],t:'4. Les vrais prix',d:'Les grilles officielles 2026 (APRR, AREA, Vinci) sont des PDF. Un script Python les lit, recolle les noms des gares, vérifie chaque prix et en fait un fichier de données : le prix exact entre chaque paire de gares, pour la voiture, le van ou la moto.',tags:['Python','PDF → données']},
   {n:['nt'],e:['r4'],t:'5. Le temps perdu',d:'Pour chaque coupure possible, on demande le temps par la route sans péage entre les deux gares, et on le compare au temps par l’autoroute.'},
   {n:['alg'],e:['r6','r7'],t:'6. L’algorithme',d:'Il teste toutes les combinaisons (jusqu’à 2 coupures) et ne garde que celles où aucune autre idée n’économise plus en moins de temps.',tags:['Optimisation','Pareto']},
   {n:['res','u'],e:['r8','r9'],t:'7. Le bon plan',d:'Tu vois « −X € · +Y min » pour chaque idée, avec les tickets à prendre et le chemin en rose sur la carte. Tu règles le temps que tu acceptes, et tu choisis.'}]}

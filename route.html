@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Route Maline · payer moins de péage · Gaby Hub Dev</title>
-<meta name="description" content="Route Maline : trouve les coupures de péage qui font économiser de l'argent sur l'autoroute, avec le temps en plus. Tarifs officiels APRR 2026.">
+<meta name="description" content="Route Maline : trouve les coupures de péage qui font économiser de l'argent sur l'autoroute, avec le temps en plus. Tarifs officiels 2026 APRR, AREA et Vinci.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
@@ -92,6 +92,9 @@ h1 .l2{display:block;background:linear-gradient(90deg,var(--cyan),var(--pink),va
 .sugg button:last-child{border-bottom:0}
 .sugg button:hover,.sugg button:focus{background:rgba(34,240,255,.12);outline:none}
 .sugg small{color:var(--muted);font-family:var(--mono);font-size:11px;margin-left:6px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 12px;padding:5px;border-radius:14px;background:rgba(5,3,20,.6);border:1px solid var(--line)}
+.seg button{border:0;border-radius:10px;padding:10px 6px;background:none;color:var(--muted);font:700 12.5px var(--mono);cursor:pointer;transition:.2s}
+.seg button[aria-pressed=true]{background:linear-gradient(135deg,var(--violet),var(--pink));color:#fff;box-shadow:0 0 14px rgba(255,46,230,.35)}
 .add{width:100%;margin:0 0 18px 0;background:none;border:1px dashed rgba(139,92,255,.6);color:var(--muted);border-radius:14px;padding:11px;font:700 13px var(--mono);cursor:pointer;transition:.2s}
 .add:hover{border-color:var(--cyan);color:var(--cyan);background:rgba(34,240,255,.05)}
 /* curseur de temps */
@@ -200,10 +203,10 @@ footer a{color:var(--cyan)}
 <main class="wrap">
   <section class="hero">
     <div>
-      <span class="kicker"><i></i>Tarifs officiels APRR 2026</span>
+      <span class="kicker"><i></i>Tarifs officiels 2026 · APRR · AREA · Vinci</span>
       <h1><span class="l1">Route</span><span class="l2">Maline</span></h1>
       <p class="lead">Tu donnes ton trajet, je cherche les <b>coupures de péage</b> : sortir de l'autoroute puis la reprendre plus loin pour payer moins. Pour chaque idée, tu vois l'argent économisé et le temps en plus.</p>
-      <div class="chips"><span>🛣️ <b>A6 · A31 · A38</b></span><span>📍 Paris ↔ Dijon ↔ Lyon</span><span>🚗 Voiture (classe 1)</span></div>
+      <div class="chips"><span>🛣️ <b>APRR</b> A5 · A6 · A31 · A36 · A39 · A40 · A42 · A71…</span><span>🏔️ <b>AREA</b> A41 · A43 · A48 · A49</span><span>☀️ <b>Vinci</b> A7 · A9 · A54</span></div>
     </div>
     <div class="roadbox" aria-hidden="true">
       <div class="sky"></div><div class="sun"></div><div class="ground"></div><div class="asph"></div>
@@ -218,6 +221,9 @@ footer a{color:var(--cyan)}
         <div class="ptitle"><h2>Mon trajet</h2><span>jusqu'à 4 destinations</span></div>
         <div id="stops"></div>
         <button class="add" id="addStop" type="button">+ Ajouter une destination</button>
+        <div class="seg" id="cls" role="group" aria-label="Type de véhicule">
+          <button type="button" data-c="1" aria-pressed="true">🚗 Voiture</button><button type="button" data-c="2" aria-pressed="false">🚐 Van / camping-car</button><button type="button" data-c="5" aria-pressed="false">🏍️ Moto</button>
+        </div>
         <div class="limbox">
           <div class="lim"><span>⏱️ Temps en plus que j'accepte</span><b id="limV">20 min</b></div>
           <input type="range" id="lim" min="5" max="120" step="5" value="20" aria-label="Temps en plus accepté, en minutes">
@@ -247,7 +253,7 @@ footer a{color:var(--cyan)}
 </main>
 
 <footer>
-  Prix : <a href="https://www.data.gouv.fr/datasets/tarifs-autoroutes-aprr" target="_blank" rel="noopener">Tarifs autoroutes APRR (data.gouv.fr)</a> ·
+  Prix : grilles officielles 2026 <a href="https://voyage.aprr.fr/tarifs-de-peage" target="_blank" rel="noopener">APRR / AREA</a> et <a href="https://www.vinci-autoroutes.com/fr/tarifs-peage-reseaux-vinci-autoroutes" target="_blank" rel="noopener">Vinci Autoroutes</a>, converties par un script maison ·
   Itinéraires : <a href="https://valhalla1.openstreetmap.de" target="_blank" rel="noopener">Valhalla (FOSSGIS)</a> ·
   Adresses : <a href="https://adresse.data.gouv.fr" target="_blank" rel="noopener">API Adresse</a> ·
   Carte © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs OpenStreetMap</a><br>
@@ -256,7 +262,7 @@ footer a{color:var(--cyan)}
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="js/peages-aprr-2026.js"></script>
+<script src="js/peages-data.js"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s);
@@ -268,14 +274,23 @@ const MAX_STOPS=5;    // départ + 4 destinations
 // Pour la route sans péage : on part à côté de la gare (pas sur l'autoroute) et on interdit les péages.
 const OFF={search_filter:{exclude_toll:true,exclude_ramp:true},radius:3000};
 const NOTOLL={auto:{exclude_tolls:true}};
-const {GARES,PRIX}=window.PEAGES;
+// Données : plusieurs réseaux (APRR, AREA, Vinci). Chaque gare garde son réseau : un prix n'existe qu'entre deux gares du même réseau.
+const CLASSES={1:'🚗 Voiture',2:'🚐 Van / camping-car',5:'🏍️ Moto'};
+let CLS=1;
+const GARES=[],NETS={};
+for(const [code,R] of Object.entries(window.PEAGES.R)){
+  const base=GARES.length,m=new Map();
+  R.G.forEach(g=>GARES.push({n:g[0],lat:g[1],lon:g[2],net:code}));
+  R.P.split(';').forEach(t=>{const p=t.split(',');m.set((+p[0]+base)*10000+(+p[1]+base),p.slice(2).map(x=>x===''?null:+x))});
+  NETS[code]={n:R.n,map:m};
+}
 
 /* ---------- petites aides ---------- */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const euro=v=>v.toFixed(2).replace('.',',')+' €';
 const dur=m=>{m=Math.round(m);if(m<60)return m+' min';const h=Math.floor(m/60),r=m%60;return h+' h'+(r?' '+String(r).padStart(2,'0'):'')};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function prix(a,b){if(a===b)return 0;const k=Math.min(a,b)+'-'+Math.max(a,b);return k in PRIX?PRIX[k]:null}
+function prix(a,b){if(GARES[a].net!==GARES[b].net)return null;if(a===b)return 0;const v=NETS[GARES[a].net].map.get(Math.min(a,b)*10000+Math.max(a,b));if(!v)return null;const c=v[CLS===5?4:CLS-1];return c==null?null:c}
 function hav(a,b){const R=6371000,t=Math.PI/180,dl=(b[0]-a[0])*t,dn=(b[1]-a[1])*t,x=Math.sin(dl/2)**2+Math.cos(a[0]*t)*Math.cos(b[0]*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
 function decode(str){let i=0,lat=0,lng=0;const c=[];while(i<str.length){let b,s=0,r=0;do{b=str.charCodeAt(i++)-63;r|=(b&31)<<s;s+=5}while(b>=32);lat+=(r&1)?~(r>>1):(r>>1);s=0;r=0;do{b=str.charCodeAt(i++)-63;r|=(b&31)<<s;s+=5}while(b>=32);lng+=(r&1)?~(r>>1):(r>>1);c.push([lat/1e6,lng/1e6])}return c}
 function status(t,err){const s=$('#status');s.textContent=t||'';s.classList.toggle('err',!!err)}
@@ -443,12 +458,21 @@ async function run(){
       dot([B.lat,B.lon],'#8b5cff',8).bindTooltip(B.label).addTo(layRoute);
       let tAlong=null;const L0={i,A,B,time:r.trip.summary.time/60,km:r.trip.summary.length,hasToll:r.trip.summary.has_toll,secs:[]};
       for(const sec of tollSections(leg,shape,cum)){
-        const G=garesOnRoute(shape,cum,sec),ids=G.map(g=>g.gi);
-        if(ids.length<2||prix(ids[0],ids[ids.length-1])==null){L0.secs.push({unknown:true});continue}
-        G.forEach(g=>dot([GARES[g.gi].lat,GARES[g.gi].lon],'#9b97c9',4).bindTooltip('🚧 '+GARES[g.gi].n).addTo(layRoute));
+        // un tronçon payant peut passer d'un réseau à l'autre : on le coupe en morceaux « un réseau à la fois »
+        const all=garesOnRoute(shape,cum,sec),cnt={};
+        all.forEach(g=>cnt[GARES[g.gi].net]=(cnt[GARES[g.gi].net]||0)+1);
+        const runs=[];
+        all.filter(g=>cnt[GARES[g.gi].net]>=2).forEach(g=>{const net=GARES[g.gi].net,last=runs[runs.length-1];if(last&&last.net===net)last.G.push(g);else runs.push({net,G:[g]})});
+        const ok=runs.filter(r=>r.G.length>=2&&NETS[r.net].map.has(Math.min(r.G[0].gi,r.G[r.G.length-1].gi)*10000+Math.max(r.G[0].gi,r.G[r.G.length-1].gi)));
+        if(!ok.length){L0.secs.push({unknown:true});continue}
         const tl=tAlong||(tAlong=timeAlong(leg,shape));
-        const N=await noTollTimes(G,(k,n)=>status(`⏱️ Étape ${i+1} : je teste les routes sans péage (${k}/${n-2})…`));
-        L0.secs.push({ids,at:G.map(g=>g.at),...options(ids,(a,b)=>tl[G[b].idx]-tl[G[a].idx],N)});
+        for(const run of ok){
+          const G=run.G,ids=G.map(g=>g.gi);
+          G.forEach(g=>dot([GARES[g.gi].lat,GARES[g.gi].lon],'#9b97c9',4).bindTooltip('🚧 '+GARES[g.gi].n).addTo(layRoute));
+          const N=await noTollTimes(G,(k,n)=>status(`⏱️ Étape ${i+1} : je teste les routes sans péage (${k}/${n-2})…`));
+          const S={ids,net:run.net,at:G.map(g=>g.at),T:(a,b)=>tl[G[b].idx]-tl[G[a].idx],N};
+          L0.secs.push(Object.assign(S,options(ids,S.T,N)));
+        }
       }
       LEGS.push(L0);await sleep(250);
     }
@@ -483,13 +507,14 @@ function draw(){
       <div class="meta">${Math.round(L0.km)} km · ${dur(L0.time)} par le trajet le plus rapide</div></div></div>`;
     if(!L0.hasToll)h+=`<div class="empty">✅ <b>Pas de péage</b> sur ce trajet : rien à couper.</div>`;
     L0.secs.forEach((S,si)=>{
-      if(S.unknown){h+=`<div class="empty">❔ Ce trajet passe par un péage que je ne connais pas encore. Pour l'instant je couvre <b>l'A6, l'A31 et l'A38</b> entre Paris, Dijon et Lyon.</div>`;return}
+      if(S.unknown){h+=`<div class="empty">❔ Ce trajet passe par un péage que je ne connais pas encore. Pour l'instant je couvre les réseaux <b>APRR</b> (Paris ↔ Lyon, Bourgogne, Est, Auvergne), <b>AREA</b> (Alpes) et <b>Vinci A7/A9</b> (Lyon ↔ Marseille / Montpellier).</div>`;return}
+      if(S.direct==null){h+=`<div class="empty">ℹ️ Pour <b>${esc(NETS[S.net].n)}</b>, je n'ai que le tarif <b>voiture</b> pour l'instant. Choisis « Voiture » pour voir les coupures.</div>`;return}
       anyToll=true;direct+=S.direct;
       const ids=S.ids,inLim=S.list.filter(o=>o.extra<=lim);
       const best=inLim.length?inLim.reduce((a,b)=>b.gain>a.gain?b:a):null;
       if(best){save+=best.gain;plus+=best.extra}
       h+=`<div class="kpis">
-        <div class="kpi"><small>Péage direct</small><b>${euro(S.direct)}</b><span>${esc(gname(ids[0]).replace(/ \(barrière\)/,''))} → ${esc(gname(ids[ids.length-1]).replace(/ \(barrière\)/,''))}</span></div>
+        <div class="kpi"><small>Péage direct · ${esc(NETS[S.net].n)}</small><b>${euro(S.direct)}</b><span>${esc(gname(ids[0]).replace(/ \(barrière\)/,''))} → ${esc(gname(ids[ids.length-1]).replace(/ \(barrière\)/,''))}</span></div>
         <div class="kpi g"><small>Bon plan</small><b>${best?'−'+euro(best.gain):'—'}</b><span>${best?'+'+dur(best.extra)+' de route':'dans ta limite'}</span></div>
         <div class="kpi y"><small>Gares testées</small><b>${ids.length}</b><span>${S.list.length} idée${S.list.length>1?'s':''} rentable${S.list.length>1?'s':''}</span></div></div>`;
       if(!S.list.length)h+=`<div class="empty">Aucune coupure ne fait économiser plus de ${euro(MIN_GAIN)} ici. <b>Reste sur l'autoroute</b> 👍</div>`;
@@ -537,10 +562,13 @@ $('#legs').addEventListener('click',async e=>{
   }
   if(pts.length)map.fitBounds(pts.length>1?pts:[pts[0],pts[0]],{padding:[60,60],maxZoom:11});
 });
+function recompute(){LEGS.forEach(L0=>L0.secs.forEach(S=>{if(!S.unknown)Object.assign(S,options(S.ids,S.T,S.N))}));draw()}
+function setClass(c){CLS=c;document.querySelectorAll('#cls button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c===c));if(LEGS.length)recompute()}
 function limFill(){const r=$('#lim');r.style.setProperty('--p',((r.value-r.min)/(r.max-r.min)*100)+'%');$('#limV').textContent=dur(+r.value)}
 $('#lim').addEventListener('input',()=>{limFill();if(LEGS.length)draw()});limFill();
 $('#addStop').onclick=()=>{if(stops.length<MAX_STOPS){stops.push({label:''});renderStops();document.querySelectorAll('.stop input')[stops.length-1].focus()}};
 $('#go').onclick=run;
+$('#cls').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setClass(+b.dataset.c)});
 
 stops=[{label:''},{label:''}];renderStops();locate();
 </script>
