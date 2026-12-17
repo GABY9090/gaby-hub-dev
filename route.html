@@ -463,8 +463,16 @@ async function run(){
         all.forEach(g=>cnt[GARES[g.gi].net]=(cnt[GARES[g.gi].net]||0)+1);
         const runs=[];
         all.filter(g=>cnt[GARES[g.gi].net]>=2).forEach(g=>{const net=GARES[g.gi].net,last=runs[runs.length-1];if(last&&last.net===net)last.G.push(g);else runs.push({net,G:[g]})});
-        const ok=runs.filter(r=>r.G.length>=2&&NETS[r.net].map.has(Math.min(r.G[0].gi,r.G[r.G.length-1].gi)*10000+Math.max(r.G[0].gi,r.G[r.G.length-1].gi)));
-        if(!ok.length){L0.secs.push({unknown:true});continue}
+        // Entrée et sortie réelles : des gares au bord d'un tronçon gratuit n'ont pas de prix.
+        // On garde la plus grande paire (première gare, dernière gare) qui a un vrai prix en voiture.
+        const p1=(a,b)=>{const v=NETS[GARES[a].net].map.get(Math.min(a,b)*10000+Math.max(a,b));return v&&v[0]>0};
+        const ok=[];
+        runs.forEach(r=>{
+          let best=null;
+          for(let a=0;a<r.G.length-1&&!best;a++)for(let b=r.G.length-1;b>a;b--)if(p1(r.G[a].gi,r.G[b].gi)){best=[a,b];break}
+          if(best)ok.push({net:r.net,G:r.G.slice(best[0],best[1]+1)});
+        });
+        if(!ok.length){L0.secs.push({unknown:true,km:(sec.b-sec.a)/1000});continue}
         const tl=tAlong||(tAlong=timeAlong(leg,shape));
         for(const run of ok){
           const G=run.G,ids=G.map(g=>g.gi);
@@ -507,6 +515,7 @@ function draw(){
       <div class="meta">${Math.round(L0.km)} km · ${dur(L0.time)} par le trajet le plus rapide</div></div></div>`;
     if(!L0.hasToll)h+=`<div class="empty">✅ <b>Pas de péage</b> sur ce trajet : rien à couper.</div>`;
     L0.secs.forEach((S,si)=>{
+      if(S.unknown&&S.km<12){h+=`<div class="empty">🚇 Un petit péage (tunnel, pont ou tronçon urbain) que je ne connais pas encore : il n'y a pas de coupure possible dessus.</div>`;return}
       if(S.unknown){h+=`<div class="empty">❔ Ce trajet passe par un péage que je ne connais pas encore. Pour l'instant je couvre les réseaux <b>APRR</b> (Paris ↔ Lyon, Bourgogne, Est, Auvergne), <b>AREA</b> (Alpes) et <b>Vinci A7/A9</b> (Lyon ↔ Marseille / Montpellier).</div>`;return}
       if(S.direct==null){h+=`<div class="empty">ℹ️ Pour <b>${esc(NETS[S.net].n)}</b>, je n'ai que le tarif <b>voiture</b> pour l'instant. Choisis « Voiture » pour voir les coupures.</div>`;return}
       anyToll=true;direct+=S.direct;
