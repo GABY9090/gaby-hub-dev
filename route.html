@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com; img-src 'self' data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org; connect-src 'self' https://valhalla1.openstreetmap.de https://api-adresse.data.gouv.fr; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com; img-src 'self' data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org; connect-src 'self' https://valhalla1.openstreetmap.de https://api-adresse.data.gouv.fr https://cdn.jsdelivr.net; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -154,8 +154,8 @@ function status(t,err){const s=$('#status');s.textContent=t||'';s.classList.togg
 async function getJSON(url,tries=3){
   for(let k=0;k<tries;k++){
     try{const r=await fetch(url);if(r.status===429||r.status>=500){await sleep(1200*(k+1));continue}
-      const j=await r.json();if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j}
-    catch(e){if(k===tries-1)throw e;await sleep(900*(k+1))}
+      const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||j.message||('HTTP '+r.status));e.client=r.status<500;throw e}return j}
+    catch(e){if(e.client||k===tries-1)throw e;await sleep(900*(k+1))}
   }
   throw new Error('Service indisponible, réessaie dans un instant.');
 }
@@ -181,10 +181,19 @@ function renderStops(){
   });
   $('#addStop').style.display=stops.length>=MAX_STOPS?'none':'';
 }
+// Nettoie la recherche : sur un clavier Mac AZERTY, « 6 rue » tapé sans Maj donne « § rue ».
+const AZ={'&':'1','é':'2','"':'3',"'":'4','(':'5','§':'6','è':'7','!':'8','ç':'9','à':'0'};
+function cleanQ(q){
+  q=String(q).trim();
+  const m=q.match(/^([&é"'(§è!çà]{1,4})\s+(\S.*)$/);
+  if(m&&/^(rue|roue|r|av|avenue|bd|boulevard|bld|chemin|ch|place|pl|all[ée]e|impasse|imp|route|rte|quai|cours|square|passage|voie|esplanade|lotissement|lot|r[ée]sidence|hameau|bis|ter)\b/i.test(m[2]))q=[...m[1]].map(c=>AZ[c]).join('')+' '+m[2];
+  return q.replace(/^[^0-9A-Za-zÀ-ÿ]+/,'').slice(0,200);
+}
 async function suggest(q,sg,s,inp){
-  if(q.trim().length<3){sg.style.display='none';return}
+  const cq=cleanQ(q);
+  if(cq.length<3){sg.style.display='none';return}
   try{
-    const j=await getJSON(ADR+'/search/?limit=5&q='+encodeURIComponent(q),1);
+    const j=await getJSON(ADR+'/search/?limit=5&q='+encodeURIComponent(cq),1);
     if(inp.value!==q)return;
     sg.innerHTML='';
     j.features.forEach(f=>{const b=document.createElement('button');b.type='button';
@@ -207,8 +216,9 @@ function locate(){
 async function resolve(s,i){
   if(s.lat!=null)return s;
   if(!s.label||!s.label.trim())throw new Error(i===0?'Indique ton point de départ.':'La destination '+i+' est vide.');
-  const j=await getJSON(ADR+'/search/?limit=1&q='+encodeURIComponent(s.label),2);
-  if(!j.features.length)throw new Error('Je ne trouve pas « '+s.label+' ».');
+  const cq=cleanQ(s.label);let j;
+  try{j=cq.length>=3?await getJSON(ADR+'/search/?limit=1&q='+encodeURIComponent(cq),2):{features:[]}}catch(e){j={features:[]}}
+  if(!j.features.length)throw new Error('Je ne trouve pas « '+s.label+' ». Vérifie l’adresse (ex. : 6 rue de la République, Lyon).');
   const f=j.features[0];s.lat=f.geometry.coordinates[1];s.lon=f.geometry.coordinates[0];s.label=f.properties.label;return s;
 }
 
