@@ -377,6 +377,30 @@ const D=[
   {n:['pl'],e:['g3','g4'],t:'3. On joue',d:'Chacun joue sur son écran, à sa vitesse.'},
   {n:['sc'],e:['g5'],t:'4. Le direct',d:'Les scores (ou paires trouvées et coups) sont partagés en direct dans la liste des joueurs.'},
   {n:['rk'],e:['g6'],t:'5. Le classement',d:'À la fin : meilleur score pour Bug Smash, moins de coups puis le plus rapide pour Memory.'}]}
+,
+{id:'route',tab:'🛣️ Route Maline',title:'Route Maline : payer moins de péage',sub:'open data · itinéraires · optimisation',
+ n:[
+  {id:'u',x:20,y:30,ic:'📍',lb:'Toi',sm:'position + destinations'},
+  {id:'adr',x:20,y:270,ic:'🏠',lb:'API Adresse',sm:'adresses → GPS'},
+  {id:'it',x:270,y:150,ic:'🛣️',lb:'Itinéraire',sm:'trajet le plus rapide'},
+  {id:'g',x:520,y:30,ic:'🚧',lb:'Gares de péage',sm:'sur ta route'},
+  {id:'px',x:520,y:200,ic:'💶',lb:'Tarifs APRR',sm:'open data 2026'},
+  {id:'nt',x:780,y:30,ic:'🛤️',lb:'Sans péage',sm:'temps entre gares'},
+  {id:'alg',x:780,y:200,ic:'🧮',lb:'Algorithme',sm:'teste les coupures'},
+  {id:'res',x:650,y:370,ic:'✅',lb:'Le bon plan',sm:'−X € · +Y min'}],
+ e:[
+  {id:'r1',a:'u',b:'adr',t:'adresses'},{id:'r2',a:'adr',b:'it',t:'coordonnées'},{id:'r3',a:'it',b:'g',t:'tronçon à péage'},
+  {id:'r4',a:'g',b:'nt',t:'gare → gare'},{id:'r5',a:'g',b:'px',t:'prix entre gares'},{id:'r6',a:'px',b:'alg'},{id:'r7',a:'nt',b:'alg',t:'minutes en plus'},
+  {id:'r8',a:'alg',b:'res',t:'meilleures idées'},{id:'r9',a:'res',b:'u',t:'tu choisis',c:-60}],
+ s:[
+  {n:[],e:[],t:'Payer moins sans perdre trop de temps',d:'Sur l’autoroute, le prix dépend de la gare d’entrée et de sortie. Payer deux petits morceaux coûte parfois moins cher que le trajet entier : c’est une « coupure ».'},
+  {n:['u','adr'],e:['r1'],t:'1. Ton trajet',d:'Le site prend ta position (si tu acceptes) et tes destinations. L’API Adresse de l’État les transforme en coordonnées GPS.',tags:['Géolocalisation','API Adresse']},
+  {n:['it'],e:['r2'],t:'2. L’itinéraire',d:'Valhalla calcule le trajet le plus rapide et indique quels morceaux sont payants.',tags:['Valhalla','OpenStreetMap']},
+  {n:['g'],e:['r3'],t:'3. Les gares sur ta route',d:'Le programme repère les gares de péage que tu croises, dans l’ordre, de l’entrée jusqu’à la barrière de sortie.'},
+  {n:['px'],e:['r5'],t:'4. Les vrais prix',d:'Les tarifs viennent des grilles officielles APRR 2026, publiées en open data sur data.gouv.fr : le prix exact entre chaque paire de gares.',tags:['Open data']},
+  {n:['nt'],e:['r4'],t:'5. Le temps perdu',d:'Pour chaque coupure possible, on demande le temps par la route sans péage entre les deux gares, et on le compare au temps par l’autoroute.'},
+  {n:['alg'],e:['r6','r7'],t:'6. L’algorithme',d:'Il teste toutes les combinaisons (jusqu’à 2 coupures) et ne garde que celles où aucune autre idée n’économise plus en moins de temps.',tags:['Optimisation','Pareto']},
+  {n:['res','u'],e:['r8','r9'],t:'7. Le bon plan',d:'Tu vois « −X € · +Y min » pour chaque idée, avec les tickets à prendre et le chemin en rose sur la carte. Tu règles le temps que tu acceptes, et tu choisis.'}]}
 ];
 
 /* ===================== MOTEUR ===================== */

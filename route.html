@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com; img-src 'self' data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org; connect-src 'self' https://valhalla1.openstreetmap.de https://api-adresse.data.gouv.fr; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Route Maline · payer moins de péage · Gaby Hub Dev</title>
+<meta name="description" content="Route Maline : trouve les coupures de péage qui font économiser de l'argent sur l'autoroute, avec le temps en plus. Tarifs officiels APRR 2026.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#07051a;--card:rgba(18,14,52,.74);--cyan:#22f0ff;--pink:#ff2ee6;--violet:#8b5cff;--green:#39ff88;--yellow:#ffe14d;--red:#ff5470;--text:#e9e7ff;--muted:#9b97c9;--line:rgba(139,92,255,.35);--mono:'JetBrains Mono',monospace;--title:'Bungee',sans-serif;--body:'Space Grotesk',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(ellipse at top,#1a0f4a 0%,var(--bg) 55%);color:var(--text);font-family:var(--body);min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 3px)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px;position:relative;z-index:1}
+header{position:sticky;top:0;z-index:1000;background:rgba(7,5,26,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
+.logo{font-family:var(--title);font-size:19px;color:#fff;text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo .g{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--violet),var(--pink))}
+.logo .h{color:var(--cyan)}.logo .d{color:var(--pink)}
+.back{font-family:var(--mono);font-size:13px;color:var(--cyan);text-decoration:none;border:1px solid var(--cyan);padding:8px 12px;border-radius:10px}
+h1{font-family:var(--title);font-size:clamp(28px,5vw,46px);margin:30px 0 6px}
+h1 .hl{background:linear-gradient(90deg,var(--cyan),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-family:var(--mono);color:var(--muted);margin-bottom:22px;font-size:14px;line-height:1.6;max-width:820px}
+.grid{display:grid;grid-template-columns:420px 1fr;gap:18px;align-items:start}
+@media (max-width:960px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 0 30px rgba(139,92,255,.15)}
+.panel h2{font-family:var(--mono);font-size:13px;color:var(--cyan);letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px}
+.stop{display:flex;align-items:center;gap:8px;margin-bottom:10px;position:relative}
+.stop .dot{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:12px;background:#120e34;border:2px solid var(--violet)}
+.stop.start .dot{border-color:var(--green);color:var(--green)}
+.stop input{flex:1;min-width:0;background:#0b0824;border:2px solid var(--line);border-radius:12px;color:#fff;font:500 15px var(--body);padding:12px}
+.stop input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 14px rgba(34,240,255,.25)}
+.ib{flex:0 0 auto;background:#120e34;border:2px solid var(--line);color:#fff;border-radius:12px;height:46px;min-width:46px;font-size:17px;cursor:pointer}
+.ib:hover{border-color:var(--cyan)}
+.sugg{position:absolute;left:36px;right:54px;top:50px;z-index:1200;background:#0d0a2b;border:1px solid var(--cyan);border-radius:12px;overflow:hidden;display:none}
+.sugg button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--text);font:14px var(--body);padding:10px 12px;cursor:pointer}
+.sugg button:hover,.sugg button:focus{background:rgba(34,240,255,.12);outline:none}
+.sugg small{color:var(--muted);font-family:var(--mono);font-size:11px;margin-left:6px}
+.add{width:100%;margin:2px 0 14px;background:none;border:2px dashed var(--line);color:var(--muted);border-radius:12px;padding:10px;font:700 13px var(--mono);cursor:pointer}
+.add:hover{border-color:var(--cyan);color:var(--cyan)}
+.lim{font-family:var(--mono);font-size:13px;color:var(--muted);margin:4px 0 6px;display:flex;justify-content:space-between}
+.lim b{color:var(--yellow)}
+input[type=range]{width:100%;accent-color:var(--pink)}
+.go{width:100%;margin-top:14px;padding:15px;border-radius:14px;border:2px solid var(--pink);background:linear-gradient(90deg,rgba(255,46,230,.25),rgba(139,92,255,.25));color:#fff;font:700 16px var(--mono);cursor:pointer;box-shadow:0 0 22px rgba(255,46,230,.3)}
+.go:disabled{opacity:.55;cursor:wait}
+.note{font-family:var(--mono);font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:12px}
+.note a{color:var(--cyan)}
+@media (min-width:961px){.mapcol{position:sticky;top:80px}}
+#map{height:min(560px,calc(100vh - 150px));border-radius:20px;border:2px solid var(--violet);box-shadow:0 0 34px rgba(139,92,255,.3);background:#050414}
+#map .leaflet-tile-pane{filter:invert(1) hue-rotate(195deg) brightness(.85) saturate(.7)}
+.leaflet-container{font-family:var(--body)}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#0d0a2b;color:var(--text);border:1px solid var(--cyan)}
+.status{font-family:var(--mono);font-size:13px;color:var(--cyan);margin:14px 2px;min-height:18px}
+.status.err{color:var(--red)}
+.total{display:none;margin:14px 0;padding:14px 16px;border-radius:16px;border:2px solid var(--green);background:rgba(57,255,136,.08);font-family:var(--mono);font-size:14px;line-height:1.6}
+.total b{color:var(--green);font-size:18px}
+.leg{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+.leg h3{font-size:17px;margin-bottom:4px}
+.leg .meta{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin-bottom:10px;line-height:1.6}
+.leg .meta b{color:#fff}
+.opt{display:block;width:100%;text-align:left;border:2px solid var(--line);background:#0b0824;border-radius:14px;padding:12px 14px;margin-top:8px;color:var(--text);cursor:pointer;font:inherit}
+.opt:hover{border-color:var(--cyan)}
+.opt.sel{border-color:var(--pink);box-shadow:0 0 18px rgba(255,46,230,.3)}
+.opt.best{border-color:var(--green)}
+.opt.out{opacity:.5}
+.opt .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.opt .what{font-weight:700;font-size:14.5px}
+.opt .gain{font-family:var(--mono);font-weight:700;white-space:nowrap}
+.opt .gain .m{color:var(--green)}.opt .gain .t{color:var(--yellow);margin-left:8px}
+.opt .tag{display:inline-block;font-family:var(--mono);font-size:11px;padding:3px 8px;border-radius:8px;margin-top:6px;background:rgba(57,255,136,.15);color:var(--green)}
+.opt .tag.warn{background:rgba(255,225,77,.12);color:var(--yellow)}
+.opt .det{display:none;font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:8px;line-height:1.7}
+.opt.sel .det{display:block}
+.opt .det b{color:#fff}
+.empty{font-family:var(--mono);font-size:13px;color:var(--muted);padding:10px 2px;line-height:1.6}
+footer{text-align:center;font-family:var(--mono);font-size:12px;color:var(--muted);padding:36px 16px 40px;line-height:1.8}
+footer a{color:var(--cyan)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="index.html"><span class="g">G</span>Gaby <span class="h">Hub</span> <span class="d">Dev</span></a>
+  <a class="back" href="index.html#portfolio">← Portfolio</a>
+</div></header>
+
+<main class="wrap">
+  <h1>🛣️ Route <span class="hl">Maline</span></h1>
+  <p class="sub">// Tu donnes ton trajet, je cherche les <b>coupures de péage</b> : sortir de l'autoroute puis la reprendre plus loin pour payer moins. Pour chaque idée tu vois l'argent économisé et le temps en plus.</p>
+
+  <div class="grid">
+    <section>
+      <div class="panel">
+        <h2>Mon trajet</h2>
+        <div id="stops"></div>
+        <button class="add" id="addStop" type="button">+ Ajouter une destination</button>
+        <div class="lim"><span>Temps en plus que j'accepte</span><b id="limV">20 min</b></div>
+        <input type="range" id="lim" min="5" max="120" step="5" value="20" aria-label="Temps en plus accepté, en minutes">
+        <button class="go" id="go" type="button">🔍 Trouver les coupures</button>
+        <p class="note">Voiture (classe 1). Tarifs officiels APRR au 1er février 2026, couvre l'A6, l'A31 et l'A38 entre Paris, Dijon et Lyon. Les temps sont des estimations : vérifie toujours avant de partir.</p>
+      </div>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+      <div class="total" id="total"></div>
+      <div id="legs"></div>
+    </section>
+    <section class="mapcol">
+      <div id="map" aria-label="Carte du trajet"></div>
+      <p class="note">Bleu : l'itinéraire. Rose : le bout de route nationale pour une coupure. ● rose = où sortir, ● vert = où reprendre l'autoroute.</p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  Prix : <a href="https://www.data.gouv.fr/datasets/tarifs-autoroutes-aprr" target="_blank" rel="noopener">Tarifs autoroutes APRR (data.gouv.fr)</a> ·
+  Itinéraires : <a href="https://valhalla1.openstreetmap.de" target="_blank" rel="noopener">Valhalla (FOSSGIS)</a> ·
+  Adresses : <a href="https://adresse.data.gouv.fr" target="_blank" rel="noopener">API Adresse</a> ·
+  Carte © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs OpenStreetMap</a><br>
+  Ta position et tes adresses servent seulement au calcul : elles sont envoyées à ces services et ne sont pas enregistrées ici.<br>
+  Projet de Gaby · <a href="index.html">Gaby Hub Dev</a>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/peages-aprr-2026.js"></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const VAL='https://valhalla1.openstreetmap.de';
+const ADR='https://api-adresse.data.gouv.fr';
+const PEN=4;          // minutes perdues à chaque coupure (sortir, payer, reprendre un ticket)
+const MIN_GAIN=0.3;   // en dessous, la coupure ne vaut pas le coup
+const MAX_STOPS=5;    // départ + 4 destinations
+// Pour la route sans péage : on part à côté de la gare (pas sur l'autoroute) et on interdit les péages.
+const OFF={search_filter:{exclude_toll:true,exclude_ramp:true},radius:3000};
+const NOTOLL={auto:{exclude_tolls:true}};
+const {GARES,PRIX}=window.PEAGES;
+
+/* ---------- petites aides ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const euro=v=>v.toFixed(2).replace('.',',')+' €';
+const dur=m=>{m=Math.round(m);if(m<60)return m+' min';const h=Math.floor(m/60),r=m%60;return h+' h'+(r?' '+String(r).padStart(2,'0'):'')};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function prix(a,b){if(a===b)return 0;const k=Math.min(a,b)+'-'+Math.max(a,b);return k in PRIX?PRIX[k]:null}
+function hav(a,b){const R=6371000,t=Math.PI/180,dl=(b[0]-a[0])*t,dn=(b[1]-a[1])*t,x=Math.sin(dl/2)**2+Math.cos(a[0]*t)*Math.cos(b[0]*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function decode(str){let i=0,lat=0,lng=0;const c=[];while(i<str.length){let b,s=0,r=0;do{b=str.charCodeAt(i++)-63;r|=(b&31)<<s;s+=5}while(b>=32);lat+=(r&1)?~(r>>1):(r>>1);s=0;r=0;do{b=str.charCodeAt(i++)-63;r|=(b&31)<<s;s+=5}while(b>=32);lng+=(r&1)?~(r>>1):(r>>1);c.push([lat/1e6,lng/1e6])}return c}
+function status(t,err){const s=$('#status');s.textContent=t||'';s.classList.toggle('err',!!err)}
+
+async function getJSON(url,tries=3){
+  for(let k=0;k<tries;k++){
+    try{const r=await fetch(url);if(r.status===429||r.status>=500){await sleep(1200*(k+1));continue}
+      const j=await r.json();if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j}
+    catch(e){if(k===tries-1)throw e;await sleep(900*(k+1))}
+  }
+  throw new Error('Service indisponible, réessaie dans un instant.');
+}
+const valhalla=(ep,body)=>getJSON(VAL+'/'+ep+'?json='+encodeURIComponent(JSON.stringify(body)));
+
+/* ---------- étapes (départ + destinations) ---------- */
+let stops=[];  // {label,lat,lon}
+function renderStops(){
+  const box=$('#stops');box.innerHTML='';
+  stops.forEach((s,i)=>{
+    const d=document.createElement('div');d.className='stop'+(i===0?' start':'');
+    d.innerHTML=`<span class="dot">${i===0?'📍':i}</span><input type="text" autocomplete="off" placeholder="${i===0?'Départ (ta position)':'Destination '+i+' : ville ou adresse'}" aria-label="${i===0?'Départ':'Destination '+i}" value="${esc(s.label||'')}">`+
+      (i===0?`<button class="ib" type="button" title="Utiliser ma position" aria-label="Utiliser ma position">🎯</button>`:
+       stops.length>2?`<button class="ib" type="button" title="Retirer" aria-label="Retirer cette destination">✕</button>`:'')+
+      `<div class="sugg"></div>`;
+    const inp=d.querySelector('input'),sg=d.querySelector('.sugg'),btn=d.querySelector('.ib');
+    let t;
+    inp.addEventListener('input',()=>{s.label=inp.value;s.lat=s.lon=null;clearTimeout(t);t=setTimeout(()=>suggest(inp.value,sg,s,inp),250)});
+    inp.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){const b=sg.querySelector('button');if(b){e.preventDefault();b.focus()}}else if(e.key==='Enter'){sg.style.display='none';run()}});
+    inp.addEventListener('blur',()=>setTimeout(()=>{if(!sg.contains(document.activeElement))sg.style.display='none'},150));
+    if(btn)btn.onclick=i===0?locate:()=>{stops.splice(i,1);renderStops()};
+    box.appendChild(d);
+  });
+  $('#addStop').style.display=stops.length>=MAX_STOPS?'none':'';
+}
+async function suggest(q,sg,s,inp){
+  if(q.trim().length<3){sg.style.display='none';return}
+  try{
+    const j=await getJSON(ADR+'/search/?limit=5&q='+encodeURIComponent(q),1);
+    if(inp.value!==q)return;
+    sg.innerHTML='';
+    j.features.forEach(f=>{const b=document.createElement('button');b.type='button';
+      b.innerHTML=esc(f.properties.label)+`<small>${esc(f.properties.context||'')}</small>`;
+      b.onclick=()=>{s.label=f.properties.label;s.lat=f.geometry.coordinates[1];s.lon=f.geometry.coordinates[0];inp.value=s.label;sg.style.display='none'};
+      b.onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();(b.nextSibling||b).focus()}else if(e.key==='ArrowUp'){e.preventDefault();(b.previousSibling||inp).focus()}else if(e.key==='Escape'){sg.style.display='none';inp.focus()}};
+      sg.appendChild(b)});
+    sg.style.display=j.features.length?'block':'none';
+  }catch(e){sg.style.display='none'}
+}
+function locate(){
+  if(!navigator.geolocation){status('Ton navigateur ne donne pas la position : écris ton départ.',1);return}
+  status('📡 Je cherche ta position…');
+  navigator.geolocation.getCurrentPosition(async p=>{
+    const s=stops[0];s.lat=p.coords.latitude;s.lon=p.coords.longitude;s.label='Ma position';
+    try{const j=await getJSON(`${ADR}/reverse/?lat=${s.lat}&lon=${s.lon}`,1);if(j.features&&j.features[0])s.label=j.features[0].properties.label}catch(e){}
+    renderStops();status('📍 Position trouvée. Tu peux la modifier si tu veux.');
+  },()=>status('Position refusée ou introuvable : écris ton point de départ.',1),{enableHighAccuracy:false,timeout:10000,maximumAge:300000});
+}
+async function resolve(s,i){
+  if(s.lat!=null)return s;
+  if(!s.label||!s.label.trim())throw new Error(i===0?'Indique ton point de départ.':'La destination '+i+' est vide.');
+  const j=await getJSON(ADR+'/search/?limit=1&q='+encodeURIComponent(s.label),2);
+  if(!j.features.length)throw new Error('Je ne trouve pas « '+s.label+' ».');
+  const f=j.features[0];s.lat=f.geometry.coordinates[1];s.lon=f.geometry.coordinates[0];s.label=f.properties.label;return s;
+}
+
+/* ---------- carte ---------- */
+const map=L.map('map',{zoomControl:true}).setView([47.0,4.3],7);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+const layRoute=L.layerGroup().addTo(map),layOpt=L.layerGroup().addTo(map);
+const dot=(ll,color,r=7)=>L.circleMarker(ll,{radius:r,color:'#fff',weight:2,fillColor:color,fillOpacity:1});
+
+/* ---------- le calcul ---------- */
+// 1) itinéraire ; 2) sections à péage ; 3) gares sur la route ; 4) temps entre gares ; 5) coupures possibles
+function tollSections(leg,shape,cum){
+  const ms=leg.maneuvers,secs=[];let cur=null,gap=0;
+  for(const m of ms){
+    if(m.toll){if(cur&&gap<3)cur.e=m.end_shape_index;else{cur={s:m.begin_shape_index,e:m.end_shape_index};secs.push(cur)}gap=0}
+    else if(cur)gap+=m.length;
+  }
+  return secs.map(x=>({a:cum[x.s],b:cum[x.e]}));
+}
+function garesOnRoute(shape,cum,sec){
+  const res=[];
+  GARES.forEach((g,gi)=>{
+    let best=1e9,bi=-1;const p=[g.lat,g.lon];
+    for(let i=0;i<shape.length;i+=1){const d=hav(p,shape[i]);if(d<best){best=d;bi=i}}
+    const at=cum[bi];
+    if(best<900&&at>=sec.a-2500&&at<=sec.b+2500)res.push({gi,at,idx:bi});
+  });
+  return res.sort((x,y)=>x.at-y.at);
+}
+// Temps sur l'autoroute entre deux gares : on le lit directement sur l'itinéraire.
+function timeAlong(leg,shape){
+  const t=new Array(shape.length).fill(0);
+  for(const m of leg.maneuvers){
+    const a=m.begin_shape_index,b=m.end_shape_index;let len=0;
+    for(let k=a+1;k<=b;k++)len+=hav(shape[k-1],shape[k]);
+    for(let k=a+1;k<=b;k++)t[k]=t[k-1]+(len?m.time*hav(shape[k-1],shape[k])/len:0);
+  }
+  return t.map(x=>x/60);
+}
+// Temps par la route sans péage entre deux gares (le serveur limite à 150 km par trajet, alors on ne demande que les gares proches).
+async function noTollTimes(G,onStep){
+  const n=G.length,N=G.map(()=>new Array(n).fill(null));
+  for(let i=1;i<n-1;i++){
+    const tg=[];for(let j=i+1;j<n-1;j++)if(G[j].at-G[i].at<=110000)tg.push(j);
+    if(!tg.length)continue;
+    if(onStep)onStep(i,n);
+    const P=k=>({lat:GARES[G[k].gi].lat,lon:GARES[G[k].gi].lon,...OFF});
+    const body={sources:[P(i)],targets:tg.map(P),costing:'auto',costing_options:NOTOLL};
+    try{const r=await valhalla('sources_to_targets',body);r.sources_to_targets[0].forEach((c,k)=>{if(c&&c.time!=null)N[i][tg[k]]=c.time/60})}catch(e){}
+    await sleep(200);
+  }
+  return N;
+}
+function options(ids,T,N){ // T(i,j) : minutes par l'autoroute, N(i,j) : minutes sans péage
+  // ids[0] = gare d'entrée, ids[n] = gare de sortie (ou barrière)
+  const n=ids.length-1,direct=prix(ids[0],ids[n]),out=[];
+  const extra=(i,j)=>{if(i===j)return PEN;if(N[i][j]==null)return null;return Math.max(0,N[i][j]-T(i,j))+PEN};
+  for(let i=1;i<n;i++)for(let j=i;j<n;j++){
+    const a=prix(ids[0],ids[i]),x1=extra(i,j);if(a==null||x1==null)continue;
+    const b=prix(ids[j],ids[n]);
+    if(b!=null)out.push({cuts:[[i,j]],cost:a+b,extra:x1,tickets:[[0,i,a],[j,n,b]]});
+    for(let k=j+1;k<n;k++)for(let l=k;l<n;l++){
+      const m=prix(ids[j],ids[k]),c=prix(ids[l],ids[n]),x2=extra(k,l);
+      if(m==null||c==null||x2==null)continue;
+      out.push({cuts:[[i,j],[k,l]],cost:a+m+c,extra:x1+x2,tickets:[[0,i,a],[j,k,m],[l,n,c]]});
+    }
+  }
+  // on garde les bonnes idées : assez d'économie, et aucune autre qui fait mieux en moins de temps
+  const good=out.map(o=>({...o,gain:Math.round((direct-o.cost)*100)/100})).filter(o=>o.gain>=MIN_GAIN);
+  good.sort((p,q)=>p.extra-q.extra||q.gain-p.gain);
+  const pareto=[];let bestGain=0;
+  for(const o of good)if(o.gain>bestGain+0.05){pareto.push(o);bestGain=o.gain}
+  return {direct,list:pareto};
+}
+
+let LEGS=[];
+async function run(){
+  const go=$('#go');if(go.disabled)return;
+  go.disabled=true;$('#legs').innerHTML='';$('#total').style.display='none';layRoute.clearLayers();layOpt.clearLayers();
+  try{
+    status('🔎 Je lis les adresses…');
+    for(let i=0;i<stops.length;i++)await resolve(stops[i],i);
+    renderStops();
+    LEGS=[];const bounds=[];
+    for(let i=0;i<stops.length-1;i++){
+      const A=stops[i],B=stops[i+1];
+      status(`🛣️ Étape ${i+1} : je calcule l'itinéraire…`);
+      const r=await valhalla('route',{locations:[{lat:A.lat,lon:A.lon},{lat:B.lat,lon:B.lon}],costing:'auto',units:'kilometers',language:'fr-FR'});
+      const leg=r.trip.legs[0],shape=decode(leg.shape),cum=[0];
+      for(let k=1;k<shape.length;k++)cum.push(cum[k-1]+hav(shape[k-1],shape[k]));
+      L.polyline(shape,{color:'#22f0ff',weight:5,opacity:.9}).addTo(layRoute);bounds.push(...shape);
+      dot([A.lat,A.lon],i===0?'#39ff88':'#8b5cff',8).bindTooltip(A.label).addTo(layRoute);
+      dot([B.lat,B.lon],'#8b5cff',8).bindTooltip(B.label).addTo(layRoute);
+      let tAlong=null;const L0={i,A,B,time:r.trip.summary.time/60,km:r.trip.summary.length,hasToll:r.trip.summary.has_toll,secs:[]};
+      for(const sec of tollSections(leg,shape,cum)){
+        const G=garesOnRoute(shape,cum,sec),ids=G.map(g=>g.gi);
+        if(ids.length<2||prix(ids[0],ids[ids.length-1])==null){L0.secs.push({unknown:true});continue}
+        const tl=tAlong||(tAlong=timeAlong(leg,shape));
+        const N=await noTollTimes(G,(k,n)=>status(`⏱️ Étape ${i+1} : je teste les routes sans péage (${k}/${n-2})…`));
+        L0.secs.push({ids,...options(ids,(a,b)=>tl[G[b].idx]-tl[G[a].idx],N)});
+      }
+      LEGS.push(L0);await sleep(250);
+    }
+    if(bounds.length)map.fitBounds(bounds,{padding:[30,30]});
+    status('');draw();
+  }catch(e){status('⚠️ '+(e.message||e),1)}
+  finally{go.disabled=false}
+}
+
+/* ---------- affichage ---------- */
+const gname=i=>GARES[i].n;
+function cutText(o,ids){return o.cuts.map(([i,j])=>i===j?`sors et reprends à <b>${esc(gname(ids[i]))}</b>`:`sors à <b>${esc(gname(ids[i]))}</b>, reprends à <b>${esc(gname(ids[j]))}</b>`).join(', puis ')}
+function draw(){
+  const lim=+$('#lim').value,box=$('#legs');box.innerHTML='';
+  let save=0,plus=0,anyToll=false;
+  LEGS.forEach(L0=>{
+    const d=document.createElement('div');d.className='leg';
+    let h=`<h3>Étape ${L0.i+1} : ${esc(short(L0.A.label))} → ${esc(short(L0.B.label))}</h3>
+      <div class="meta">${Math.round(L0.km)} km · ${dur(L0.time)} par le trajet le plus rapide</div>`;
+    if(!L0.hasToll)h+=`<div class="empty">✅ Pas de péage sur ce trajet : rien à couper.</div>`;
+    L0.secs.forEach((S,si)=>{
+      if(S.unknown){h+=`<div class="empty">❔ Ce trajet passe par un péage que je ne connais pas encore. Pour l'instant je couvre l'A6, l'A31 et l'A38 entre Paris, Dijon et Lyon.</div>`;return}
+      anyToll=true;
+      const ids=S.ids;
+      h+=`<div class="meta">Péage direct : <b>${euro(S.direct)}</b> de ${esc(gname(ids[0]))} à ${esc(gname(ids[ids.length-1]))}</div>`;
+      const inLim=S.list.filter(o=>o.extra<=lim);
+      const best=inLim.length?inLim.reduce((a,b)=>b.gain>a.gain?b:a):null;
+      if(best){save+=best.gain;plus+=best.extra}
+      if(!S.list.length)h+=`<div class="empty">Aucune coupure ne fait économiser plus de ${euro(MIN_GAIN)} ici. Reste sur l'autoroute 👍</div>`;
+      else if(!best)h+=`<div class="empty">Dans ta limite de ${dur(lim)}, aucune coupure ne rapporte. Augmente le temps accepté pour voir les options grisées.</div>`;
+      // on montre les 5 meilleures dans la limite, puis 2 idées plus longues
+      const keep=new Set([...inLim.slice(-5),...S.list.filter(o=>o.extra>lim).slice(0,2)]);
+      S.list.forEach((o,oi)=>{
+        if(!keep.has(o))return;
+        const rate=o.extra>0?o.gain/(o.extra/60):0;
+        h+=`<button type="button" class="opt${o===best?' best':''}${o.extra>lim?' out':''}" data-l="${L0.i}" data-s="${si}" data-o="${oi}">
+          <div class="top"><span class="what">${o.cuts.length} coupure${o.cuts.length>1?'s':''} : ${cutText(o,ids)}</span>
+          <span class="gain"><span class="m">−${euro(o.gain)}</span><span class="t">+${dur(o.extra)}</span></span></div>
+          ${o===best?'<span class="tag">✅ Le bon plan dans ta limite</span>':o.extra>lim?'<span class="tag warn">Trop long pour ta limite</span>':''}
+          <div class="det">Tu paies ${euro(o.cost)} au lieu de ${euro(S.direct)} (≈ ${euro(rate)} gagnés par heure en plus).<br>
+          ${o.tickets.map((t,k)=>`🎫 Ticket ${k+1} : ${esc(gname(ids[t[0]]))} → ${esc(gname(ids[t[1]]))} = <b>${euro(t[2])}</b>`).join('<br>')}<br>
+          Entre deux tickets, suis la route nationale (en rose sur la carte). Garde bien chaque ticket.</div>
+        </button>`;
+      });
+    });
+    d.innerHTML=h;box.appendChild(d);
+  });
+  const t=$('#total');
+  if(anyToll){t.style.display='block';t.innerHTML=save>0?`💰 Avec les bons plans : <b>−${euro(save)}</b> de péage pour <b>+${dur(plus)}</b> de route en tout.`:`Avec ${dur(lim)} de marge, l'autoroute directe reste le meilleur choix.`}
+  else t.style.display='none';
+}
+const short=s=>{s=String(s);return s.length>42?s.slice(0,40)+'…':s};
+
+$('#legs').addEventListener('click',async e=>{
+  const b=e.target.closest('.opt');if(!b)return;
+  const was=b.classList.contains('sel');document.querySelectorAll('.opt.sel').forEach(x=>x.classList.remove('sel'));layOpt.clearLayers();
+  if(was)return;
+  b.classList.add('sel');
+  const S=LEGS[+b.dataset.l].secs[+b.dataset.s],o=S.list[+b.dataset.o],ids=S.ids,pts=[];
+  for(const [i,j] of o.cuts){
+    const gi=GARES[ids[i]],gj=GARES[ids[j]];
+    dot([gi.lat,gi.lon],'#ff2ee6',9).bindTooltip('Sortir : '+gi.n).addTo(layOpt);pts.push([gi.lat,gi.lon]);
+    if(i!==j){
+      dot([gj.lat,gj.lon],'#39ff88',9).bindTooltip('Reprendre : '+gj.n).addTo(layOpt);pts.push([gj.lat,gj.lon]);
+      try{const r=await valhalla('route',{locations:[{lat:gi.lat,lon:gi.lon,...OFF},{lat:gj.lat,lon:gj.lon,...OFF}],costing:'auto',costing_options:NOTOLL});
+        L.polyline(decode(r.trip.legs[0].shape),{color:'#ff2ee6',weight:5,dashArray:'8 8'}).addTo(layOpt)}catch(_){}
+    }
+  }
+  if(pts.length)map.fitBounds(pts.length>1?pts:[pts[0],pts[0]],{padding:[60,60],maxZoom:11});
+});
+$('#lim').addEventListener('input',e=>{$('#limV').textContent=dur(+e.target.value);if(LEGS.length)draw()});
+$('#addStop').onclick=()=>{if(stops.length<MAX_STOPS){stops.push({label:''});renderStops();document.querySelectorAll('.stop input')[stops.length-1].focus()}};
+$('#go').onclick=run;
+
+stops=[{label:''},{label:''}];renderStops();locate();
+</script>
+</body>
+</html>
